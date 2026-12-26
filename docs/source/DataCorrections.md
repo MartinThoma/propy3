@@ -10,6 +10,7 @@ can tell whether your own results are affected.
 
 | Date | Value | Wrong | Correct | Affected versions | Details |
 |---|---|---|---|---|---|
+| 2026-12-26 | CTD distribution, 25 % position | last amino acid of the class if there are 2 or 3 | first amino acid of the class | 1.0.0a0 – 2.1.0 | [CTD distribution, 25 % position](data-corrections/ctd-distribution.md) |
 | 2026-12-26 | Normalized Moreau-Broto, lag 2 to 30 | `P[j] * P[j + 1]` | `P[j] * P[j + lag]` | 1.0.0a0 – 2.0.1 | [Moreau-Broto and Geary autocorrelation](data-corrections/autocorrelation.md) |
 | 2026-12-26 | Geary, all lags | too low by `(N - 1) / N` | sample variance as denominator | 1.0.0a0 – 2.0.1 | [Moreau-Broto and Geary autocorrelation](data-corrections/autocorrelation.md) |
 | 2026-12-26 | `pK1["N"]` | 2.18 | 2.02 | 1.0.0a0 – 2.0.1 | [Asparagine in pK1, pK2 and pI](data-corrections/asparagine.md) |
@@ -23,6 +24,7 @@ correction ships in the next release after that range.
 ```{toctree}
 :hidden:
 
+data-corrections/ctd-distribution
 data-corrections/autocorrelation
 data-corrections/asparagine
 ```

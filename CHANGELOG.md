@@ -1,5 +1,15 @@
 ## Unreleased
 
+Changed results of default descriptors:
+
+* BUG: The CTD distribution descriptors for 25 % (`...025`) used the last instead of
+  the first amino acid of a class with 2 or 3 amino acids. This affects `GetCTD()`
+  and `GetALL()`, mostly for proteins with less than 100 residues. See
+  [Data corrections](https://propy3.readthedocs.io/en/latest/DataCorrections.html)
+  for the effect on your results.
+
+Other changes:
+
 * PI: Compute the pseudo amino acid composition descriptors much faster. The
   property tables are no longer normalized again for every pair of residues. The
   results do not change.

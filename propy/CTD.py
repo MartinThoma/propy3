@@ -250,8 +250,10 @@ def CalculateDistribution(
             Result[AAPName + "D" + i + "100"] = 0
         else:
             Result[AAPName + "D" + i + "001"] = round(float(cds[0]) / Num * 100, 3)
+            # With less than 4 residues, the first 25 % are less than one residue
+            first_quarter = max(math.floor(num * 0.25), 1)
             Result[AAPName + "D" + i + "025"] = round(
-                float(cds[int(math.floor(num * 0.25)) - 1]) / Num * 100, 3
+                float(cds[first_quarter - 1]) / Num * 100, 3
             )
             Result[AAPName + "D" + i + "050"] = round(
                 float(cds[int(math.floor(num * 0.5)) - 1]) / Num * 100, 3
