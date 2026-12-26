@@ -116,14 +116,14 @@ def NormalizeEachAAP(AAP):
     --------
     >>> result = NormalizeEachAAP(AAP=_Hydrophobicity)
     """
-    if len(list(AAP.values())) != 20:
-        print("You can not input the correct number of properities of Amino acids!")
-    else:
-        result = {}
-        for i, j in list(AAP.items()):
-            result[i] = (j - _mean(list(AAP.values()))) / _std(
-                list(AAP.values()), ddof=0
-            )
+    if len(AAP) != 20:
+        raise ValueError(
+            "The property (AAP) must contain a value for each of the 20 amino acids, "
+            f"but got {len(AAP)} values."
+        )
+    result = {}
+    for i, j in list(AAP.items()):
+        result[i] = (j - _mean(list(AAP.values()))) / _std(list(AAP.values()), ddof=0)
 
     return result
 
@@ -480,10 +480,14 @@ def GetCorrelationFunction(Ri="S", Rj="D", AAP=None):
 
     Examples
     --------
-    >>> GetCorrelationFunction(Ri="S", Rj="D", AAP=_Hydrophobicity)
+    >>> GetCorrelationFunction(Ri="S", Rj="D", AAP=[_Hydrophobicity])
+    0.546
     """
-    if AAP is None:
-        AAP = []
+    if not AAP:
+        raise ValueError(
+            "AAP must contain at least one property, for example "
+            "AAP=[_Hydrophobicity, _hydrophilicity]."
+        )
     NumAAP = len(AAP)
     theta = 0.0
     for i in range(NumAAP):
@@ -515,7 +519,7 @@ def GetSequenceOrderCorrelationFactor(ProteinSequence, k: int = 1, AAP=None):
     --------
     >>> from propy.GetProteinFromUniprot import GetProteinSequence
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-    >>> result = GetSequenceOrderCorrelationFactor(protein)
+    >>> result = GetSequenceOrderCorrelationFactor(protein, AAP=[_Hydrophobicity])
     """
     if AAP is None:
         AAP = []
@@ -605,7 +609,7 @@ def GetPseudoAAC(ProteinSequence: str, lamda: int = 30, weight: float = 0.05, AA
     --------
     >>> from propy.GetProteinFromUniprot import GetProteinSequence
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-    >>> result = GetPseudoAAC(protein)
+    >>> result = GetPseudoAAC(protein, AAP=[_Hydrophobicity, _hydrophilicity])
     """
     if AAP is None:
         AAP = []

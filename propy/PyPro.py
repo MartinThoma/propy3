@@ -208,7 +208,8 @@ class GetProDes:
         --------
         >>> from propy.GetProteinFromUniprot import GetProteinSequence
         >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-        >>> result = GetProDes(protein).GetPAACp(lamda=10, weight=0.05, AAP=[])
+        >>> AAP = GetProDes(protein).GetAAindex1("KRIW790103", path=None)
+        >>> result = GetProDes(protein).GetPAACp(lamda=10, weight=0.05, AAP=[AAP])
         """
         if AAP is None:
             AAP = []
@@ -280,7 +281,8 @@ class GetProDes:
         --------
         >>> from propy.GetProteinFromUniprot import GetProteinSequence
         >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-        >>> result = GetProDes(protein).GetSOCN(maxlag=45)
+        >>> matrix = GetProDes(protein).GetAAindex23("GRAR740104", path=None)
+        >>> result = GetProDes(protein).GetSOCNp(maxlag=45, distancematrix=matrix)
         """
         if distancematrix is None:
             distancematrix = {}
@@ -321,6 +323,13 @@ class GetProDes:
         than maxlag. default is 45.
 
         distancematrix is a dict form containing 400 distance values
+
+        Examples
+        --------
+        >>> from propy.GetProteinFromUniprot import GetProteinSequence
+        >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
+        >>> matrix = GetProDes(protein).GetAAindex23("GRAR740104", path=None)
+        >>> result = GetProDes(protein).GetQSOp(maxlag=30, distancematrix=matrix)
         """
         if distancematrix is None:
             distancematrix = {}
@@ -347,7 +356,8 @@ class GetProDes:
         --------
         >>> from propy.GetProteinFromUniprot import GetProteinSequence
         >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-        >>> result = GetProDes(protein).GetMoreauBrotoAutop(AAP={}, AAPName='p')
+        >>> AAP = GetProDes(protein).GetAAindex1("KRIW790103", path=None)
+        >>> result = GetProDes(protein).GetMoreauBrotoAutop(AAP=AAP, AAPName='p')
         """
         if AAP is None:
             AAP = {}
@@ -371,7 +381,8 @@ class GetProDes:
         --------
         >>> from propy.GetProteinFromUniprot import GetProteinSequence
         >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-        >>> result = GetProDes(protein).GetMoranAutop(AAP={}, AAPName='p')
+        >>> AAP = GetProDes(protein).GetAAindex1("KRIW790103", path=None)
+        >>> result = GetProDes(protein).GetMoranAutop(AAP=AAP, AAPName='p')
         """
         if AAP is None:
             AAP = {}
@@ -393,7 +404,8 @@ class GetProDes:
         --------
         >>> from propy.GetProteinFromUniprot import GetProteinSequence
         >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-        >>> result = GetProDes(protein).GetGearyAutop(AAP={}, AAPName='p')
+        >>> AAP = GetProDes(protein).GetAAindex1("KRIW790103", path=None)
+        >>> result = GetProDes(protein).GetGearyAutop(AAP=AAP, AAPName='p')
         """
         if AAP is None:
             AAP = {}
@@ -492,7 +504,7 @@ class GetProDes:
         --------
         >>> from propy.GetProteinFromUniprot import GetProteinSequence
         >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-        >>> result = GetProDes(protein).GetAAindex1(name="KRIW790103")
+        >>> result = GetProDes(protein).GetAAindex1("KRIW790103", path=None)
         """
         return GetAAIndex1(name, path=path)
 
@@ -512,6 +524,6 @@ class GetProDes:
         --------
         >>> from propy.GetProteinFromUniprot import GetProteinSequence
         >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-        >>> result = GetProDes(protein).GetAAindex23(name="KRIW790103")
+        >>> result = GetProDes(protein).GetAAindex23("GRAR740104", path=None)
         """
         return GetAAIndex23(name, path=path)

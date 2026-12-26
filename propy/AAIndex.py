@@ -59,7 +59,11 @@ class Record:
             i += 1
 
     def get(self, aai, aaj=None, d=None):
-        assert aaj is None
+        if aaj is not None:
+            raise ValueError(
+                f"{self.key} is an aaindex1 entry with one value per amino acid, not a "
+                "matrix with one value per pair of amino acids."
+            )
         return self.index.get(aai, d)
 
     def __getitem__(self, aai):
@@ -274,7 +278,7 @@ def GetAAIndex1(name: str, path: str | None = ".") -> dict[str, float]:
 
     Examples
     --------
-    >>> result = GetAAIndex1("KRIW790103")
+    >>> result = GetAAIndex1("KRIW790103", path=None)
     """
 
     init(path=path)
@@ -302,7 +306,7 @@ def GetAAIndex23(name: str, path: str | None = ".") -> dict[str, float]:
 
     Examples
     --------
-    >>> result = GetAAIndex23("TANS760101")
+    >>> result = GetAAIndex23("TANS760101", path=None)
     """
     init(path=path)
     name = str(name)

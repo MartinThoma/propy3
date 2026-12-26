@@ -32,9 +32,8 @@ same way.
 ## What is affected
 
 Nothing that propy computes by default. The three tables are not used by any
-default descriptor: `propy.PseudoAAC.GetPseudoAAC` and
-`propy.PyPro.GetProDes.GetPAAC` use hydrophobicity, hydrophilicity and
-side-chain mass, and `GetALL()` never touches `pK1`, `pK2` or `pI`.
+default descriptor: `propy.PyPro.GetProDes.GetPAAC` uses hydrophobicity,
+hydrophilicity and side-chain mass, and `GetALL()` never touches `pK1`, `pK2` or `pI`.
 
 You are affected if you passed one of the tables explicitly, for example
 
@@ -93,9 +92,8 @@ before = GetPseudoAAC(sequence, lamda=10, weight=0.05, AAP=old)
 after = GetPseudoAAC(sequence, lamda=10, weight=0.05, AAP=[_pK1, _pK2, _pI])
 ```
 
-Sequences without asparagine are unaffected only in the sense that their own
-residues are unchanged; the standardization still shifts, so compare rather than
-assume.
+Sequences without asparagine are affected as well, because the standardization
+shifts the values of all residues.
 
 ## If you published results computed with the old values
 

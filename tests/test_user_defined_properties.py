@@ -1,0 +1,82 @@
+"""Tests for descriptors that are based on user-defined properties."""
+
+import pytest
+
+from propy import Autocorrelation, PseudoAAC, QuasiSequenceOrder
+from propy.AAIndex import GetAAIndex23
+from propy.PyPro import GetProDes
+
+PROTEIN = "ADGCGVGEGTGQGPMCNCMCMKWVYADEDAADLESDSFADEDASLESDSFPWSNQRVFCSFADEDAS"
+
+
+@pytest.mark.parametrize(
+    ("function", "message"),
+    [
+        pytest.param(
+            GetProDes(PROTEIN).GetPAACp, "at least one property", id="GetPAACp"
+        ),
+        pytest.param(
+            GetProDes(PROTEIN).GetMoreauBrotoAutop,
+            "20 amino acids",
+            id="GetMoreauBrotoAutop",
+        ),
+        pytest.param(
+            GetProDes(PROTEIN).GetMoranAutop, "20 amino acids", id="GetMoranAutop"
+        ),
+        pytest.param(
+            GetProDes(PROTEIN).GetGearyAutop, "20 amino acids", id="GetGearyAutop"
+        ),
+        pytest.param(GetProDes(PROTEIN).GetSOCNp, "distancematrix", id="GetSOCNp"),
+        pytest.param(GetProDes(PROTEIN).GetQSOp, "distancematrix", id="GetQSOp"),
+    ],
+)
+def test_missing_user_defined_property_is_reported(function, message):
+    """
+    A descriptor for a user-defined property explains that the property is missing.
+
+    There is deliberately no default: the caller has to choose the property.
+    """
+    with pytest.raises(ValueError, match=message):
+        function()
+
+
+@pytest.mark.parametrize(
+    "normalize",
+    [
+        pytest.param(Autocorrelation.NormalizeEachAAP, id="autocorrelation"),
+        pytest.param(PseudoAAC.NormalizeEachAAP, id="pseudo-aac"),
+    ],
+)
+def test_incomplete_property_is_reported(normalize):
+    """A property that does not cover all 20 amino acids is rejected."""
+    with pytest.raises(ValueError, match="20 amino acids, but got 1"):
+        normalize({"A": 1.0})
+
+
+def test_user_defined_properties_match_builtin_descriptors():
+    """Passing the built-in properties explicitly gives the built-in descriptors."""
+    protein = GetProDes(PROTEIN)
+    properties = [
+        PseudoAAC._Hydrophobicity,
+        PseudoAAC._hydrophilicity,
+        PseudoAAC._residuemass,
+    ]
+    assert protein.GetPAACp(AAP=properties) == protein.GetPAAC()
+
+    matrix = QuasiSequenceOrder._Distance1
+    expected = [v for k, v in protein.GetQSO().items() if k.startswith("QSOSW")]
+    assert list(protein.GetQSOp(distancematrix=matrix).values()) == expected
+
+
+def test_pseudo_aac_without_correlation_needs_no_property():
+    """With lamda=0, the pseudo amino acid composition is the plain composition."""
+    protein = GetProDes(PROTEIN)
+    assert list(protein.GetPAACp(lamda=0).values()) == list(
+        protein.GetAAComp().values()
+    )
+
+
+def test_aaindex1_entry_is_rejected_as_matrix():
+    """Requesting an aaindex1 entry as a pair matrix names the wrong entry."""
+    with pytest.raises(ValueError, match="KRIW790103"):
+        GetAAIndex23("KRIW790103", path=None)

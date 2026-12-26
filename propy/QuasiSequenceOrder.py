@@ -77,6 +77,11 @@ def GetSequenceOrderCouplingNumber(
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = GetSequenceOrderCouplingNumber(protein)
     """
+    if not distancematrix:
+        raise ValueError(
+            "distancematrix must contain a distance for each of the 400 pairs of "
+            "amino acids. GetAAIndex23 returns such a matrix."
+        )
     NumProtein = len(ProteinSequence)
     tau = 0.0
     for i in range(NumProtein - d):
@@ -112,7 +117,7 @@ def GetSequenceOrderCouplingNumberp(
     --------
     >>> from propy.GetProteinFromUniprot import GetProteinSequence
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-    >>> result = GetSequenceOrderCouplingNumberp(protein)
+    >>> result = GetSequenceOrderCouplingNumberp(protein, distancematrix=_Distance1)
     """
     if distancematrix is None:
         distancematrix = {}
@@ -276,7 +281,7 @@ def GetQuasiSequenceOrder1(
     --------
     >>> from propy.GetProteinFromUniprot import GetProteinSequence
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-    >>> result = GetQuasiSequenceOrder1(protein)
+    >>> result = GetQuasiSequenceOrder1(protein, distancematrix=_Distance1)
 
     see :py:func:`GetQuasiSequenceOrder` for the choice of parameters.
     """
@@ -314,7 +319,7 @@ def GetQuasiSequenceOrder2(
     --------
     >>> from propy.GetProteinFromUniprot import GetProteinSequence
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-    >>> result = GetQuasiSequenceOrder2(protein)
+    >>> result = GetQuasiSequenceOrder2(protein, distancematrix=_Distance1)
 
     see :py:func:`GetQuasiSequenceOrder` for the choice of parameters.
     """
@@ -557,7 +562,7 @@ def GetQuasiSequenceOrderp(
     --------
     >>> from propy.GetProteinFromUniprot import GetProteinSequence
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-    >>> result = GetQuasiSequenceOrderp(protein)
+    >>> result = GetQuasiSequenceOrderp(protein, distancematrix=_Distance1)
     """
     if distancematrix is None:
         distancematrix = {}

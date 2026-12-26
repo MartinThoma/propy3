@@ -31,16 +31,14 @@ of a residue without an ionisable side chain is the mean of `pK1` and `pK2`:
 | AAindex [JOND750102](https://www.genome.jp/entry/aaindex:JOND750102) (`pK1` only) | 2.02 | | |
 | [PubChem CID 6267](https://pubchem.ncbi.nlm.nih.gov/compound/6267), from the Hazardous Substances Data Bank | 2.02 | 8.80 | |
 | [IUPAC digitized pKa dataset](https://github.com/IUPAC/Dissociation-Constants), entry `perrin3084` (25 °C) | 1.98 | 8.84 | |
-| [Table 1 of Nagarajan et al. (2022)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9523718/table/tbl1) | 2.02 | 8.80 | 5.41 |
+| [Table 1 of Qing et al. (2022)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9523718/table/tbl1) | 2.02 | 8.80 | 5.41 |
 | [Vanderbilt amino acid table](https://www.vanderbilt.edu/AnS/Chemistry/Rizzo/stuff/AA/AminoAcids.html) | 2.14 | 8.72 | 5.43 |
 | [Wikipedia: Proteinogenic amino acid](https://en.wikipedia.org/wiki/Proteinogenic_amino_acid) | 2.14 | 8.72 | 5.41 |
 
-The sources differ by up to about 0.12, because they were measured under
-different conditions, so the exact choice matters less than the magnitude: every
+The sources differ by up to about 0.16, so the exact choice matters less than the magnitude: every
 independent source puts the isoelectric point of asparagine near 5.4 and none
-near 10.76. The AAindex values were chosen because the other 19 residues in
-these files come from the same era of reference tables, and because they keep
-`pI` equal to the mean of `pK1` and `pK2`.
+near 10.76. The AAindex values were chosen because they keep `pI` equal to the
+mean of `pK1` and `pK2`.
 
 The same erroneous values are also published by other projects that copied the
 PseAAC table, among them

@@ -7,6 +7,15 @@
   `_pK2` or `_pI` as `AAP` change and no longer match the PseAAC server. See
   [Data corrections](https://propy3.readthedocs.io/en/latest/DataCorrections.html)
   for the measured effect and how to check whether your results are affected.
+* BUG: Descriptors for user-defined properties (`GetPAACp`, `GetSOCNp`, `GetQSOp`,
+  `GetMoreauBrotoAutop`, `GetMoranAutop`, `GetGearyAutop` and the functions they
+  use) raise a `ValueError` that explains what is missing if no property is
+  given, instead of a `KeyError`, `ZeroDivisionError` or `UnboundLocalError`
+  (#29).
+* BUG: `GetAAIndex23` raises a `ValueError` for an aaindex1 entry instead of an
+  `AssertionError` without a message.
+* DOC: Fix the examples in the docstrings (#2, #29). They now run as part of the
+  test suite.
 * MAINT: Documentation pages can be written in Markdown (`myst-parser`).
 
 ## 2.0.1

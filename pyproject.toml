@@ -63,8 +63,9 @@ propy = ["data/*", "aaindex/*"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"
-testpaths = ["tests"]
+testpaths = ["tests", "propy"]
 addopts = [
+    "--doctest-modules",
     "--strict-markers",
     "--strict-config",
     "--cov=propy",

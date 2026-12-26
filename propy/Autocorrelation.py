@@ -118,14 +118,14 @@ def NormalizeEachAAP(AAP: dict[Any, Any]) -> dict[Any, Any]:
     result : Dict
         contains the normalized properties of 20 amino acids
     """
-    if len(list(AAP.values())) != 20:
-        print("You can not input the correct number of properities of Amino acids!")
-    else:
-        result: dict[Any, Any] = {}
-        for i, j in list(AAP.items()):
-            result[i] = (j - _mean(list(AAP.values()))) / _std(
-                list(AAP.values()), ddof=0
-            )
+    if len(AAP) != 20:
+        raise ValueError(
+            "The property (AAP) must contain a value for each of the 20 amino acids, "
+            f"but got {len(AAP)} values."
+        )
+    result: dict[Any, Any] = {}
+    for i, j in list(AAP.items()):
+        result[i] = (j - _mean(list(AAP.values()))) / _std(list(AAP.values()), ddof=0)
 
     return result
 
@@ -313,7 +313,7 @@ def CalculateNormalizedMoreauBrotoAuto(
     --------
     >>> from propy.GetProteinFromUniprot import GetProteinSequence
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-    >>> AAP, AAPName = _Hydrophobicity, "_Hydrophobicity"
+    >>> AAP, AAPName = [_Hydrophobicity], ["_Hydrophobicity"]
     >>> result = CalculateNormalizedMoreauBrotoAuto(protein, AAP, AAPName)
     """
     result = {}
@@ -347,7 +347,7 @@ def CalculateMoranAuto(ProteinSequence, AAProperty, AAPropertyName) -> dict[Any,
     --------
     >>> from propy.GetProteinFromUniprot import GetProteinSequence
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-    >>> AAP, AAPName = _Hydrophobicity, "_Hydrophobicity"
+    >>> AAP, AAPName = [_Hydrophobicity], ["_Hydrophobicity"]
     >>> result = CalculateMoranAuto(protein, AAP, AAPName)
     """
     result = {}
@@ -382,7 +382,7 @@ def CalculateGearyAuto(ProteinSequence, AAProperty, AAPropertyName) -> dict[Any,
     --------
     >>> from propy.GetProteinFromUniprot import GetProteinSequence
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
-    >>> AAP, AAPName = _Hydrophobicity, "_Hydrophobicity"
+    >>> AAP, AAPName = [_Hydrophobicity], ["_Hydrophobicity"]
     >>> result = CalculateGearyAuto(protein, AAP, AAPName)
     """
     result = {}
