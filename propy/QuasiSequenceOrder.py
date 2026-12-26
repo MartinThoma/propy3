@@ -42,6 +42,7 @@ import math
 from typing import Any
 
 from propy import AALetter, _load_json
+from propy.ProCheck import _explain_unknown_letters, _warn_about_unknown_letters
 
 # Distance is the Schneider-Wrede physicochemical distance matrix
 # used by Chou et. al.
@@ -84,10 +85,11 @@ def GetSequenceOrderCouplingNumber(
         )
     NumProtein = len(ProteinSequence)
     tau = 0.0
-    for i in range(NumProtein - d):
-        temp1 = ProteinSequence[i]
-        temp2 = ProteinSequence[i + d]
-        tau = tau + math.pow(distancematrix[temp1 + temp2], 2)
+    with _explain_unknown_letters(ProteinSequence):
+        for i in range(NumProtein - d):
+            temp1 = ProteinSequence[i]
+            temp2 = ProteinSequence[i + d]
+            tau = tau + math.pow(distancematrix[temp1 + temp2], 2)
     return round(tau, 3)
 
 
@@ -256,6 +258,7 @@ def GetAAComposition(ProteinSequence: str) -> dict[str, float]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateAAComposition(protein)
     """
+    _warn_about_unknown_letters(ProteinSequence)
     LengthSequence = len(ProteinSequence)
     result: dict[str, float] = {}
     for i in AALetter:

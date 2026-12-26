@@ -37,6 +37,7 @@ import re
 from typing import Any
 
 from propy import AALetter
+from propy.ProCheck import _warn_about_unknown_letters
 
 
 def CalculateAAComposition(ProteinSequence: str) -> dict[str, float]:
@@ -59,6 +60,7 @@ def CalculateAAComposition(ProteinSequence: str) -> dict[str, float]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateAAComposition(protein)
     """
+    _warn_about_unknown_letters(ProteinSequence)
     sequence_length = len(ProteinSequence)
     result: dict[str, float] = {}
     for i in AALetter:
@@ -85,6 +87,7 @@ def CalculateDipeptideComposition(ProteinSequence: str) -> dict[str, float]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateDipeptideComposition(protein)
     """
+    _warn_about_unknown_letters(ProteinSequence)
     sequence_length = len(ProteinSequence)
     result = {}
     for i in AALetter:
@@ -136,6 +139,7 @@ def GetSpectrumDict(proteinsequence: str) -> dict[str, int]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = GetSpectrumDict(protein)
     """
+    _warn_about_unknown_letters(proteinsequence)
     result = {}
     kmers = Getkmers()
     for i in kmers:

@@ -104,10 +104,23 @@ You could check whether the input sequence is a valid protein sequence or not:
    from propy import ProCheck
 
    temp = ProCheck.ProteinCheck(proseq)
-   print(tmp)
+   print(temp)
 
 which prints :code:`350`. This output is the number of the protein sequence if
 it is valid; otherwise 0.
+
+A sequence is valid if it only contains the 20 standard amino acids as uppercase
+letters. Other letters, for example :code:`X` for an unknown amino acid,
+:code:`U` for selenocysteine or a :code:`*` at the end, are handled like this:
+
+* The autocorrelation, pseudo amino acid composition, sequence-order coupling
+  number and quasi-sequence-order descriptors, and therefore :code:`GetALL()`,
+  raise a :code:`ValueError` that names the letter and its position.
+* The composition and CTD descriptors issue a :code:`UserWarning`. The letters
+  count towards the length of the protein, but not as an amino acid.
+
+propy does not remove or replace such letters, because the right choice depends
+on what you want to do with the descriptors.
 
 
 Obtaining the property from the AAindex database

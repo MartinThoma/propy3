@@ -56,6 +56,7 @@ import math
 from typing import Any
 
 from propy import AALetter, _load_json
+from propy.ProCheck import _explain_unknown_letters, _warn_about_unknown_letters
 
 _Hydrophobicity: dict[str, float] = _load_json("hydrophobicity.json")
 
@@ -233,6 +234,7 @@ def GetAAComposition(ProteinSequence: str) -> dict[Any, Any]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = GetAAComposition(protein)
     """
+    _warn_about_unknown_letters(ProteinSequence)
     LengthSequence = len(ProteinSequence)
     Result = {}
     for i in AALetter:
@@ -378,12 +380,13 @@ def GetSequenceOrderCorrelationFactorForAPAAC(ProteinSequence, k=1):
     LengthSequence = len(ProteinSequence)
     resHydrophobicity = []
     reshydrophilicity = []
-    for i in range(LengthSequence - k):
-        AA1 = ProteinSequence[i]
-        AA2 = ProteinSequence[i + k]
-        temp = _calculate_correlations_for_apaac(AA1, AA2, normalized)
-        resHydrophobicity.append(temp[0])
-        reshydrophilicity.append(temp[1])
+    with _explain_unknown_letters(ProteinSequence):
+        for i in range(LengthSequence - k):
+            AA1 = ProteinSequence[i]
+            AA2 = ProteinSequence[i + k]
+            temp = _calculate_correlations_for_apaac(AA1, AA2, normalized)
+            resHydrophobicity.append(temp[0])
+            reshydrophilicity.append(temp[1])
     result = []
     result.append(round(sum(resHydrophobicity) / (LengthSequence - k), 3))
     result.append(round(sum(reshydrophilicity) / (LengthSequence - k), 3))
@@ -531,10 +534,11 @@ def GetSequenceOrderCorrelationFactor(ProteinSequence, k: int = 1, AAP=None):
     normalized = _normalize_properties(AAP)
     LengthSequence = len(ProteinSequence)
     res = []
-    for i in range(LengthSequence - k):
-        AA1 = ProteinSequence[i]
-        AA2 = ProteinSequence[i + k]
-        res.append(_calculate_correlation(AA1, AA2, normalized))
+    with _explain_unknown_letters(ProteinSequence):
+        for i in range(LengthSequence - k):
+            AA1 = ProteinSequence[i]
+            AA2 = ProteinSequence[i + k]
+            res.append(_calculate_correlation(AA1, AA2, normalized))
     result = round(sum(res) / (LengthSequence - k), 3)
     return result
 

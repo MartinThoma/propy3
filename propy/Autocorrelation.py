@@ -42,6 +42,7 @@ import math
 from typing import Any
 
 from propy import _load_json
+from propy.ProCheck import _explain_unknown_letters
 
 AALetter: list[str] = list("ARNDCQEGHILKMFPSTWYV")
 
@@ -166,8 +167,11 @@ def CalculateEachNormalizedMoreauBrotoAuto(
     result = {}
     for i in range(1, 31):
         temp = 0
-        for j in range(len(ProteinSequence) - i):
-            temp = temp + AAPdic[ProteinSequence[j]] * AAPdic[ProteinSequence[j + i]]
+        with _explain_unknown_letters(ProteinSequence):
+            for j in range(len(ProteinSequence) - i):
+                temp = (
+                    temp + AAPdic[ProteinSequence[j]] * AAPdic[ProteinSequence[j + i]]
+                )
         if len(ProteinSequence) - i == 0:
             result["MoreauBrotoAuto" + AAPName + str(i)] = round(
                 temp / (len(ProteinSequence)), 3
@@ -214,8 +218,9 @@ def CalculateEachMoranAuto(
     Pmean = cds / len(ProteinSequence)
 
     cc = []
-    for char in ProteinSequence:
-        cc.append(AAPdic[char])
+    with _explain_unknown_letters(ProteinSequence):
+        for char in ProteinSequence:
+            cc.append(AAPdic[char])
 
     K = (_std(cc, ddof=0)) ** 2
 
@@ -272,8 +277,9 @@ def CalculateEachGearyAuto(
     AAPdic = NormalizeEachAAP(AAP)
 
     cc = []
-    for i in ProteinSequence:
-        cc.append(AAPdic[i])
+    with _explain_unknown_letters(ProteinSequence):
+        for i in ProteinSequence:
+            cc.append(AAPdic[i])
 
     K = _std(cc) ** 2
     result = {}

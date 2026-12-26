@@ -3,6 +3,10 @@
 * PI: Compute the pseudo amino acid composition descriptors much faster. The
   property tables are no longer normalized again for every pair of residues. The
   results do not change.
+* ENH: Report letters that are not one of the 20 standard amino acids, for example
+  `X`, `U`, `*` or lowercase letters, with their position. Descriptors that
+  failed with a `KeyError` now raise a `ValueError`. The composition and CTD
+  descriptors return the same values as before, but issue a `UserWarning`.
 
 ## 2.1.0
 

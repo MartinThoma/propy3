@@ -20,7 +20,75 @@
 Check whether the input protein sequence is a valid amino acid sequence.
 """
 
+import inspect
+import warnings
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
+
 from propy import AALetter
+
+
+def _describe_unknown_letters(
+    ProteinSequence: str, known_letters: Iterable[str] = AALetter
+) -> str | None:
+    """Describe the letters that are no amino acids, or return None without any."""
+    known = set(known_letters)
+    positions = [
+        position
+        for position, letter in enumerate(ProteinSequence, start=1)
+        if letter not in known
+    ]
+    if not positions:
+        return None
+    first = ProteinSequence[positions[0] - 1]
+    message = (
+        f"The protein sequence contains {first!r} at position {positions[0]}, which "
+        f"is not one of the 20 standard amino acids {''.join(AALetter)}."
+    )
+    if len(positions) > 1:
+        message += f" In total, {len(positions)} positions have such a letter."
+    if first.upper() in known:
+        message += " Amino acids have to be uppercase: use ProteinSequence.upper()."
+    return message
+
+
+def _get_caller_stack_level() -> int:
+    """Get the stack level of the code that called propy, for warnings.warn."""
+    level = 0
+    frame = inspect.currentframe()
+    while frame and frame.f_globals.get("__name__", "").split(".")[0] == "propy":
+        frame = frame.f_back
+        level += 1
+    return level
+
+
+def _warn_about_unknown_letters(
+    ProteinSequence: str, known_letters: Iterable[str] = AALetter
+) -> None:
+    """Warn if the sequence has letters that a descriptor does not count."""
+    message = _describe_unknown_letters(ProteinSequence, known_letters)
+    if message:
+        warnings.warn(
+            f"{message} Such letters only count towards the length of the protein.",
+            stacklevel=_get_caller_stack_level(),
+        )
+
+
+@contextmanager
+def _explain_unknown_letters(ProteinSequence: str) -> Iterator[None]:
+    """
+    Turn the KeyError of a failed lookup into a ValueError that names the letter.
+
+    The sequence is only checked after a lookup failed, because user-defined tables
+    may contain more than the 20 standard amino acids.
+    """
+    try:
+        yield
+    except KeyError:
+        message = _describe_unknown_letters(ProteinSequence)
+        if message is None:  # the table is incomplete, not the sequence wrong
+            raise
+        raise ValueError(message) from None
 
 
 def ProteinCheck(ProteinSequence: str) -> int:

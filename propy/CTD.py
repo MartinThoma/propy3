@@ -39,6 +39,9 @@ import copy
 import math
 from typing import Any
 
+from propy import AALetter
+from propy.ProCheck import _warn_about_unknown_letters
+
 _Hydrophobicity = {"1": "RKEDQN", "2": "GASTPHY", "3": "CLVIMFW"}
 # '1'stand for Polar; '2'stand for Neutral, '3' stand for Hydrophobicity
 
@@ -108,6 +111,8 @@ def StringtoNum(ProteinSequence: str, AAProperty: dict[Any, Any]) -> str:
     >>> AAProperty, AAPName = _Hydrophobicity, "_Hydrophobicity"
     >>> result = StringtoNum(protein, AAProperty)
     """
+    classified_letters = "".join(AAProperty.values())
+    _warn_about_unknown_letters(ProteinSequence, [*AALetter, *classified_letters])
     hardProteinSequence = copy.deepcopy(ProteinSequence)
     for k, m in list(AAProperty.items()):
         for index in m:
