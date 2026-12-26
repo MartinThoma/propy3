@@ -1,26 +1,29 @@
 # Data corrections
 
 propy ships tables of amino acid properties that were transcribed from the
-literature. When one of those values turns out to be wrong, the descriptors
-computed from it change, and results computed with an older version of propy
+literature, and formulas that turn them into descriptors. When one of them turns
+out to be wrong, the descriptors change, and results computed with an older version of propy
 cannot be reproduced with a newer one.
 
-Every correction to a shipped value is listed here, newest first, so that you
+Every correction of a value or formula is listed here, newest first, so that you
 can tell whether your own results are affected.
 
 | Date | Value | Wrong | Correct | Affected versions | Details |
 |---|---|---|---|---|---|
+| 2026-12-26 | Normalized Moreau-Broto, lag 2 to 30 | `P[j] * P[j + 1]` | `P[j] * P[j + lag]` | 1.0.0a0 – 2.0.1 | [Moreau-Broto and Geary autocorrelation](data-corrections/autocorrelation.md) |
+| 2026-12-26 | Geary, all lags | too low by `(N - 1) / N` | sample variance as denominator | 1.0.0a0 – 2.0.1 | [Moreau-Broto and Geary autocorrelation](data-corrections/autocorrelation.md) |
 | 2026-12-26 | `pK1["N"]` | 2.18 | 2.02 | 1.0.0a0 – 2.0.1 | [Asparagine in pK1, pK2 and pI](data-corrections/asparagine.md) |
 | 2026-12-26 | `pK2["N"]` | 9.09 | 8.80 | 1.0.0a0 – 2.0.1 | [Asparagine in pK1, pK2 and pI](data-corrections/asparagine.md) |
 | 2026-12-26 | `pI["N"]` | 10.76 | 5.41 | 1.0.0a0 – 2.0.1 | [Asparagine in pK1, pK2 and pI](data-corrections/asparagine.md) |
 
 The date is when the correction was made, not when the error was introduced. The
-affected versions are the released versions that contain the wrong value; the
+affected versions are the released versions that contain the error; the
 correction ships in the next release after that range.
 
 ```{toctree}
 :hidden:
 
+data-corrections/autocorrelation
 data-corrections/asparagine
 ```
 

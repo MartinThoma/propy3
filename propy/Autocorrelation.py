@@ -136,6 +136,9 @@ def CalculateEachNormalizedMoreauBrotoAuto(
     """
     Compute MoreauBrotoAuto descriptors for different properties based on AADs.
 
+    The descriptor for lag d is the mean of P[j] * P[j + d], where P[j] is the
+    normalized property of residue j.
+
     Parameters
     ----------
     ProteinSequence : str
@@ -164,7 +167,7 @@ def CalculateEachNormalizedMoreauBrotoAuto(
     for i in range(1, 31):
         temp = 0
         for j in range(len(ProteinSequence) - i):
-            temp = temp + AAPdic[ProteinSequence[j]] * AAPdic[ProteinSequence[j + 1]]
+            temp = temp + AAPdic[ProteinSequence[j]] * AAPdic[ProteinSequence[j + i]]
         if len(ProteinSequence) - i == 0:
             result["MoreauBrotoAuto" + AAPName + str(i)] = round(
                 temp / (len(ProteinSequence)), 3
@@ -241,6 +244,9 @@ def CalculateEachGearyAuto(
     """
     Compute GearyAuto descriptors for different properties based on AADs.
 
+    The descriptor for lag d is the mean of (P[j] - P[j + d]) ** 2 / 2, divided by
+    the sample variance of P, where P[j] is the normalized property of residue j.
+
     Parameters
     ----------
     ProteinSequence : str
@@ -269,7 +275,7 @@ def CalculateEachGearyAuto(
     for i in ProteinSequence:
         cc.append(AAPdic[i])
 
-    K = ((_std(cc)) ** 2) * len(ProteinSequence) / (len(ProteinSequence) - 1)
+    K = _std(cc) ** 2
     result = {}
     for i in range(1, 31):
         temp = 0

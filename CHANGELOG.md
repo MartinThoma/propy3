@@ -1,5 +1,19 @@
 ## Unreleased
 
+Changed results of default descriptors:
+
+* BUG: The normalized Moreau-Broto descriptors for lag 2 to 30 used the direct
+  neighbour of each residue instead of the residue at the distance of the lag.
+  This changes 232 of the 240 values of `GetMoreauBrotoAuto()` considerably.
+* BUG: The Geary descriptors were too low by the factor (N - 1) / N for a protein
+  with N residues.
+
+Both affect `GetALL()`. Do not mix descriptors from before and after this release.
+See [Data corrections](https://propy3.readthedocs.io/en/latest/DataCorrections.html)
+for details.
+
+Other changes:
+
 * BUG: Fix the pK1, pK2 and pI values of asparagine, which were those of
   arginine (#37). The values came from the PseAAC server, which has the same
   error; `PyBioMed` and `graphein` publish it as well. The default descriptors
