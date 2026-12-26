@@ -78,13 +78,15 @@ def GetProteinSequenceFromTxt(path: str, openfile: str, savefile: str):
         open(os.path.join(path, savefile), "w") as f1,
         open(os.path.join(path, openfile)) as f2,
     ):
-        for index, i in enumerate(f2):
+        number = 0
+        for i in f2:
             itrim = i.strip()
             if itrim == "":
                 continue
+            number += 1
             temp = GetProteinSequence(itrim)
             print("-" * 80)
-            print(f"The {index + 1} protein sequence has been downloaded!")
+            print(f"The {number} protein sequence has been downloaded!")
             print(temp)
             f1.write(temp + "\n")
             print("-" * 80)

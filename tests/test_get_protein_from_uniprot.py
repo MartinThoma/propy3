@@ -58,4 +58,14 @@ def test_sequences_of_id_file_are_saved(tmp_path, capsys):
 
     assert result == 0
     assert (tmp_path / "sequences.txt").read_text() == "ACDEFGHIKL\nMNPQR\n"
-    assert "ACDEFGHIKL" in capsys.readouterr().out
+    line = "-" * 80
+    assert capsys.readouterr().out.splitlines() == [
+        line,
+        "The 1 protein sequence has been downloaded!",
+        "ACDEFGHIKL",
+        line,
+        line,
+        "The 2 protein sequence has been downloaded!",
+        "MNPQR",
+        line,
+    ]

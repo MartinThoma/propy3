@@ -1,3 +1,18 @@
+## Unreleased
+
+Changed results of default descriptors:
+
+* BUG: The dipeptide and tripeptide descriptors did not count occurrences that
+  overlap, for example the second `AA` in `AAA`. This affects `GetDPComp()`,
+  `GetTPComp()` and `GetALL()` for most proteins. See
+  [Data corrections](https://propy3.readthedocs.io/en/latest/DataCorrections.html)
+  for the effect on your results.
+
+Other changes:
+
+* BUG: `GetProteinSequenceFromTxt` numbered the downloaded sequences by the line in
+  the file, so that empty lines were counted as well.
+
 ## 2.2.0
 
 Changed results of default descriptors:

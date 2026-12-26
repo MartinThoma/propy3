@@ -33,11 +33,23 @@ References
    Intell Syst Mol Biol, 106-112.
 """
 
-import re
+from collections import Counter
 from typing import Any
 
 from propy import AALetter
 from propy.ProCheck import _check_minimum_length, _warn_about_unknown_letters
+
+
+def _count_kmers(ProteinSequence: str, k: int) -> Counter[str]:
+    """
+    Count the sub-sequences of k residues, including those that overlap.
+
+    str.count and re.findall do not count overlapping ones: they find "AA" only
+    once in "AAA".
+    """
+    return Counter(
+        ProteinSequence[i : i + k] for i in range(len(ProteinSequence) - k + 1)
+    )
 
 
 def CalculateAAComposition(ProteinSequence: str) -> dict[str, float]:
@@ -91,12 +103,13 @@ def CalculateDipeptideComposition(ProteinSequence: str) -> dict[str, float]:
     _check_minimum_length(ProteinSequence, 2, "dipeptide composition")
     _warn_about_unknown_letters(ProteinSequence)
     sequence_length = len(ProteinSequence)
+    counts = _count_kmers(ProteinSequence, 2)
     result = {}
     for i in AALetter:
         for j in AALetter:
             dipeptide = i + j
             result[dipeptide] = round(
-                float(ProteinSequence.count(dipeptide)) / (sequence_length - 1) * 100, 2
+                counts[dipeptide] / (sequence_length - 1) * 100, 2
             )
     return result
 
@@ -142,11 +155,8 @@ def GetSpectrumDict(proteinsequence: str) -> dict[str, int]:
     >>> result = GetSpectrumDict(protein)
     """
     _warn_about_unknown_letters(proteinsequence)
-    result = {}
-    kmers = Getkmers()
-    for i in kmers:
-        result[i] = len(re.findall(i, proteinsequence))
-    return result
+    counts = _count_kmers(proteinsequence, 3)
+    return {kmer: counts[kmer] for kmer in Getkmers()}
 
 
 def CalculateAADipeptideComposition(ProteinSequence: str) -> dict[str, float]:
