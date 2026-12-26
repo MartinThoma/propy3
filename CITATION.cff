@@ -10,7 +10,7 @@ authors:
     family-names: Thoma
   - given-names: Julian
     family-names: Hahnfeld
-version: 2.1.0
+version: 2.2.0
 date-released: "2026-12-26"
 license: GPL-2.0-only
 repository-code: https://github.com/MartinThoma/propy3

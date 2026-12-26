@@ -1,4 +1,4 @@
-## Unreleased
+## 2.2.0
 
 Changed results of default descriptors:
 
@@ -8,25 +8,30 @@ Changed results of default descriptors:
   [Data corrections](https://propy3.readthedocs.io/en/latest/DataCorrections.html)
   for the effect on your results.
 
-Other changes:
+Changed errors and warnings, which can affect code that handles them:
 
-* PI: Compute the pseudo amino acid composition descriptors much faster. The
-  property tables are no longer normalized again for every pair of residues. The
-  results do not change.
 * ENH: Report letters that are not one of the 20 standard amino acids, for example
   `X`, `U`, `*` or lowercase letters, with their position. Descriptors that
   failed with a `KeyError` now raise a `ValueError`. The composition and CTD
-  descriptors return the same values as before, but issue a `UserWarning`.
+  descriptors still accept such letters, but issue a `UserWarning`.
 * BUG: The Moran and Geary descriptors of a protein whose residues all have the
   same property value, for example a repeated amino acid, are not defined. Some of
   them were still calculated from rounding errors. They now always raise a
   `ValueError`.
-* BUG: `median()` of an AAindex entry ignored values that are 0.
 * ROB: Explain why a protein sequence is too short for a descriptor with a
   `ValueError` instead of a `ZeroDivisionError`. For `GetPAAC()`, `GetAPAAC()` and
   `GetALL()`, this is the case if `lamda` (default: 10) is not smaller than the
-  number of residues. `GetProDes("")` raises a `ValueError` as well, and
+  number of residues.
+* ROB: `GetProDes("")` and `GetProDes()` raise a `ValueError`. Use
+  `propy.AAIndex.GetAAIndex1` to look up a property without a protein.
   `ProteinCheck("")` returns 0.
+
+Other changes:
+
+* PI: Compute the pseudo amino acid composition descriptors much faster. The
+  property tables are no longer normalized again for every pair of residues. The
+  results do not change. `GetALL()` is about 40 times as fast.
+* BUG: `median()` of an AAindex entry ignored values that are 0.
 * DOC: State the license (GPL-2.0-only) in the README. Remove the sentence that
   commercial users must contact the author, because it contradicted the license.
 * DOC: Add an example that turns a FASTA file into a table of descriptors.
