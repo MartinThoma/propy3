@@ -72,8 +72,8 @@ OPTIONS: dict[str, Any] = {
     "maxlag": 2,
     "distancematrix": {a + b: 2.0 for a in AALetter for b in AALetter},
 }
-FREQUENCIES = {"A": 0.4, "C": 0.2, "D": 0.2, "E": 0.2}
-COMPOSITION_PART = [round(FREQUENCIES.get(letter, 0) / 6.6, 6) for letter in AALetter]
+VALUES = {"A": 0.0606061, "C": 0.030303, "D": 0.030303, "E": 0.030303}
+COMPOSITION_PART = [VALUES.get(letter, 0.0) for letter in AALetter]
 LAG_PART = [0.484848, 0.363636]
 
 
@@ -146,3 +146,16 @@ def test_built_in_distances_use_the_given_lag_and_weight():
         | QSO.GetQuasiSequenceOrder1Grant(PROTEIN, weight=0.2, **grantham)
         | QSO.GetQuasiSequenceOrder2Grant(PROTEIN, weight=0.2, **grantham)
     )
+
+
+def test_composition_part_is_precise_for_large_distances():
+    """
+    The composition part does not vanish if the distances between residues are large.
+
+    The Grantham distances are up to 215, so that the denominator is about 10**7 for
+    a typical protein.
+    """
+    distances = {first + second: 1000.0 for first in AALetter for second in AALetter}
+    result = QSO.GetQuasiSequenceOrder1("AAC", 2, 1.0, distances)
+    assert result["QSO1"] == 2.22222e-07
+    assert result["QSO5"] == 1.11111e-07

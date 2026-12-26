@@ -152,15 +152,11 @@ def test_autocorrelation_matches_protr(function, name, expected):
                 "QSOSW21": 0.03457972,
                 "QSOSW22": 0.03384600,
                 "QSOSW23": 0.03502111,
+                "QSOgrant21": 0.03402298,
+                "QSOgrant22": 0.03446605,
+                "QSOgrant23": 0.03638918,
             },
             id="quasi-sequence-order-lag",
-        ),
-        pytest.param(
-            QuasiSequenceOrder.GetQuasiSequenceOrder,
-            1 / len(P00750),  # protr uses the counts instead of the frequencies
-            0.000001,
-            {"QSOSW1": 0.06096218, "QSOSW2": 0.06773576, "QSOSW20": 0.04741503},
-            id="quasi-sequence-order-composition",
         ),
         pytest.param(
             partial(PseudoAAC._GetPseudoAAC, lamda=30),
@@ -212,3 +208,25 @@ def test_descriptors_match_protr(calculate_descriptors, scale, tolerance, expect
     assert actual == pytest.approx(
         {name: value * scale for name, value in expected.items()}, abs=tolerance
     )
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        pytest.param("QSOSW1", 6.096218e-02, id="schneider-wrede-alanine"),
+        pytest.param("QSOSW2", 6.773576e-02, id="schneider-wrede-arginine"),
+        pytest.param("QSOSW20", 4.741503e-02, id="schneider-wrede-valine"),
+        pytest.param("QSOgrant1", 1.835033e-06, id="grantham-alanine"),
+        pytest.param("QSOgrant2", 2.038926e-06, id="grantham-arginine"),
+        pytest.param("QSOgrant20", 1.427248e-06, id="grantham-valine"),
+    ],
+)
+def test_quasi_sequence_order_composition_matches_protr(name, expected):
+    """
+    The composition part of the quasi-sequence-order descriptors agrees with protr.
+
+    protr uses the number of residues, propy their frequency. The tolerance is
+    relative, because the values are very small.
+    """
+    result = QuasiSequenceOrder.GetQuasiSequenceOrder(P00750)
+    assert result[name] * len(P00750) == pytest.approx(expected, rel=1e-5)

@@ -4,9 +4,13 @@ Changed results of default descriptors:
 
 * BUG: The dipeptide and tripeptide descriptors did not count occurrences that
   overlap, for example the second `AA` in `AAA`. This affects `GetDPComp()`,
-  `GetTPComp()` and `GetALL()` for most proteins. See
-  [Data corrections](https://propy3.readthedocs.io/en/latest/DataCorrections.html)
-  for the effect on your results.
+  `GetTPComp()` and `GetALL()` for most proteins.
+* BUG: The first 20 quasi-sequence-order descriptors were rounded to 6 decimals, so
+  that `QSOgrant1` to `QSOgrant20` were 0. They now have 6 significant digits. This
+  affects `GetQSO()`, `GetQSOp()` and `GetALL()`.
+
+See [Data corrections](https://propy3.readthedocs.io/en/latest/DataCorrections.html)
+for the effect on your results.
 
 Other changes:
 

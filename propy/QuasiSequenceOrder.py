@@ -271,6 +271,24 @@ def GetAAComposition(ProteinSequence: str) -> dict[str, float]:
     return result
 
 
+def _calculate_composition_part(
+    ProteinSequence: str, denominator: float
+) -> list[float]:
+    """
+    Divide the frequency of each amino acid by the given denominator.
+
+    The results have 6 significant digits instead of 6 decimals: the denominator
+    is about 10**7 for the Grantham distances, so that all decimals would be 0.
+    """
+    _check_minimum_length(ProteinSequence, 1, "amino acid composition")
+    _warn_about_unknown_letters(ProteinSequence)
+    length = len(ProteinSequence)
+    return [
+        float(f"{ProteinSequence.count(letter) / length / denominator:.6g}")
+        for letter in AALetter
+    ]
+
+
 def GetQuasiSequenceOrder1(
     ProteinSequence: str, maxlag: int = 30, weight: float = 0.1, distancematrix=None
 ):
@@ -300,11 +318,10 @@ def GetQuasiSequenceOrder1(
         rightpart = rightpart + GetSequenceOrderCouplingNumber(
             ProteinSequence, i + 1, distancematrix
         )
-    AAC = GetAAComposition(ProteinSequence)
     result: dict[str, float] = {}
     temp = 1 + weight * rightpart
-    for index, aaletter_char in enumerate(AALetter):
-        result["QSO" + str(index + 1)] = round(AAC[aaletter_char] / temp, 6)
+    for index, value in enumerate(_calculate_composition_part(ProteinSequence, temp)):
+        result["QSO" + str(index + 1)] = value
 
     return result
 
@@ -372,11 +389,10 @@ def GetQuasiSequenceOrder1SW(
         rightpart = rightpart + GetSequenceOrderCouplingNumber(
             ProteinSequence, i + 1, distancematrix
         )
-    AAC = GetAAComposition(ProteinSequence)
     result = {}
     temp = 1 + weight * rightpart
-    for index, aaletter_char in enumerate(AALetter):
-        result["QSOSW" + str(index + 1)] = round(AAC[aaletter_char] / temp, 6)
+    for index, value in enumerate(_calculate_composition_part(ProteinSequence, temp)):
+        result["QSOSW" + str(index + 1)] = value
 
     return result
 
@@ -448,11 +464,10 @@ def GetQuasiSequenceOrder1Grant(
         rightpart = rightpart + GetSequenceOrderCouplingNumber(
             ProteinSequence, i + 1, distancematrix
         )
-    AAC = GetAAComposition(ProteinSequence)
     result = {}
     temp = 1 + weight * rightpart
-    for index, aaletter_char in enumerate(AALetter):
-        result["QSOgrant" + str(index + 1)] = round(AAC[aaletter_char] / temp, 6)
+    for index, value in enumerate(_calculate_composition_part(ProteinSequence, temp)):
+        result["QSOgrant" + str(index + 1)] = value
 
     return result
 
