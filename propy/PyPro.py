@@ -55,12 +55,10 @@ class GetProDes:
     def __init__(self, ProteinSequence: str = "") -> None:
         """Input a protein sequence."""
         if len(ProteinSequence) == 0:
-            print(
-                "You must input a protein sequence "
-                "when constructing a object. It is a string!"
+            raise ValueError(
+                "GetProDes needs a protein sequence, but the given sequence is empty."
             )
-        else:
-            self.ProteinSequence = ProteinSequence
+        self.ProteinSequence = ProteinSequence
 
     def GetAAComp(self) -> dict[str, float]:
         """
@@ -161,7 +159,7 @@ class GetProDes:
         ----------
         lamda : int, optional (default: 10)
             reflects the rank of correlation and is a non-Negative integer,
-            such as 15. Note that (1)lamda should NOT be larger than the length
+            such as 15. Note that (1)lamda must be smaller than the length
             of input protein sequence; (2) lamda must be non-Negative integer,
             such as 0, 1, 2, ...; (3) when lamda =0, the output of PseAA server
             is the 20-D amino acid composition.
@@ -192,7 +190,7 @@ class GetProDes:
         ----------
         lamda : int, optional (default: 10)
             reflects the rank of correlation and is a non-Negative integer,
-            such as 15. Note that (1)lamda should NOT be larger than the length
+            such as 15. Note that (1)lamda must be smaller than the length
             of input protein sequence; (2) lamda must be non-Negative integer,
             such as 0, 1, 2, ...; (3) when lamda =0, the output of PseAA server
             is the 20-D amino acid composition.
@@ -226,7 +224,7 @@ class GetProDes:
         ----------
         lamda : int, optional (default: 10)
             reflects the rank of correlation and is a non-Negative integer,
-            such as 15. Note that (1)lamda should NOT be larger than the length
+            such as 15. Note that (1)lamda must be smaller than the length
             of input protein sequence; (2) lamda must be non-Negative integer,
             such as 0, 1, 2, ...; (3) when lamda =0, the output of PseAA server
             is the 20-D amino acid composition.
@@ -447,7 +445,7 @@ class GetProDes:
         paac_lamda : int, optional (default: 10)
             used by GetPAAC()
             reflects the rank of correlation and is a non-Negative integer,
-            such as 15. Note that (1)lamda should NOT be larger than the length
+            such as 15. Note that (1)lamda must be smaller than the length
             of input protein sequence; (2) lamda must be non-Negative integer,
             such as 0, 1, 2, ...; (3) when lamda =0, the output of PseAA server
             is the 20-D amino acid composition.

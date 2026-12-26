@@ -56,7 +56,11 @@ import math
 from typing import Any
 
 from propy import AALetter, _load_json
-from propy.ProCheck import _explain_unknown_letters, _warn_about_unknown_letters
+from propy.ProCheck import (
+    _check_minimum_length,
+    _explain_unknown_letters,
+    _warn_about_unknown_letters,
+)
 
 _Hydrophobicity: dict[str, float] = _load_json("hydrophobicity.json")
 
@@ -163,6 +167,17 @@ def _calculate_correlations_for_apaac(
     return theta1, theta2
 
 
+def _check_lamda(ProteinSequence: str, lamda: int) -> None:
+    """Raise a ValueError if no residues have a distance of lamda."""
+    length = len(ProteinSequence)
+    if lamda > 0 and lamda >= length:
+        raise ValueError(
+            f"lamda must be smaller than the length of the protein sequence, but "
+            f"lamda is {lamda} and the length is {length}. Pass a smaller lamda "
+            "(for GetALL: paac_lamda and apaac_lamda)."
+        )
+
+
 # Type I descriptors###########################################################
 # Pseudo-Amino Acid Composition descriptors####################################
 def _GetCorrelationFunction(
@@ -234,6 +249,7 @@ def GetAAComposition(ProteinSequence: str) -> dict[Any, Any]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = GetAAComposition(protein)
     """
+    _check_minimum_length(ProteinSequence, 1, "amino acid composition")
     _warn_about_unknown_letters(ProteinSequence)
     LengthSequence = len(ProteinSequence)
     Result = {}
@@ -248,6 +264,7 @@ def _GetPseudoAAC1(ProteinSequence, lamda=10, weight=0.05):
 
     [_Hydrophobicity, _hydrophilicity, _residuemass].
     """
+    _check_lamda(ProteinSequence, lamda)
     rightpart = 0.0
     for i in range(lamda):
         rightpart = rightpart + _GetSequenceOrderCorrelationFactor(
@@ -269,6 +286,7 @@ def _GetPseudoAAC2(ProteinSequence, lamda=10, weight=0.05):
 
     [_Hydrophobicity, _hydrophilicity, _residuemass].
     """
+    _check_lamda(ProteinSequence, lamda)
     rightpart = []
     for i in range(lamda):
         rightpart.append(_GetSequenceOrderCorrelationFactor(ProteinSequence, k=i + 1))
@@ -301,7 +319,7 @@ def _GetPseudoAAC(
         a pure protein sequence
     lamda : int
         reflects the rank of correlation and is a non-Negative integer, such as
-        15. Note that (1) lamda should NOT be larger than the length of input
+        15. Note that (1) lamda must be smaller than the length of input
         protein sequence; (2) lamda must be non-Negative integer, such as 0, 1,
         2, ...; (3) when lamda =0, the output of PseAA server is the 20-D amino
         acid composition.
@@ -399,6 +417,7 @@ def GetAPseudoAAC1(ProteinSequence, lamda=30, weight=0.5):
 
     [_Hydrophobicity, _hydrophilicity].
     """
+    _check_lamda(ProteinSequence, lamda)
     rightpart = 0.0
     for i in range(lamda):
         rightpart = rightpart + sum(
@@ -420,6 +439,7 @@ def GetAPseudoAAC2(ProteinSequence, lamda=30, weight=0.5):
 
     based on (_Hydrophobicity, _hydrophilicity).
     """
+    _check_lamda(ProteinSequence, lamda)
     rightpart = []
     for i in range(lamda):
         temp = GetSequenceOrderCorrelationFactorForAPAAC(ProteinSequence, k=i + 1)
@@ -451,7 +471,7 @@ def GetAPseudoAAC(ProteinSequence, lamda: int = 30, weight: float = 0.5):
 
     lamda : int
         reflects the rank of correlation and is a non-Negative integer, such as
-        15. Note that (1)lamda should NOT be larger than the length of input
+        15. Note that (1)lamda must be smaller than the length of input
         protein sequence; (2) lamda must be non-Negative integer, such as 0, 1,
         2, ...; (3) when lamda =0, the output of PseAA server is the 20-D amino
         acid composition.
@@ -550,6 +570,7 @@ def GetPseudoAAC1(ProteinSequence, lamda=30, weight=0.05, AAP=None):
     """
     if AAP is None:
         AAP = []
+    _check_lamda(ProteinSequence, lamda)
     rightpart = 0.0
     for i in range(lamda):
         rightpart = rightpart + GetSequenceOrderCorrelationFactor(
@@ -572,6 +593,7 @@ def GetPseudoAAC2(ProteinSequence, lamda: int = 30, weight: float = 0.05, AAP=No
     """
     if AAP is None:
         AAP = []
+    _check_lamda(ProteinSequence, lamda)
     rightpart = []
     for i in range(lamda):
         rightpart.append(GetSequenceOrderCorrelationFactor(ProteinSequence, i + 1, AAP))
@@ -600,7 +622,7 @@ def GetPseudoAAC(ProteinSequence: str, lamda: int = 30, weight: float = 0.05, AA
         a pure protein sequence
     lamda : int
         reflects the rank of correlation and is a non-Negative integer, such as
-        15. Note that (1)lamda should NOT be larger than the length of input
+        15. Note that (1)lamda must be smaller than the length of input
         protein sequence; (2) lamda must be non-Negative integer, such as 0, 1,
         2, ...; (3) when lamda =0, the output of PseAA server is the 20-D amino
         acid composition.

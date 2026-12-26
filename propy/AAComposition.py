@@ -37,7 +37,7 @@ import re
 from typing import Any
 
 from propy import AALetter
-from propy.ProCheck import _warn_about_unknown_letters
+from propy.ProCheck import _check_minimum_length, _warn_about_unknown_letters
 
 
 def CalculateAAComposition(ProteinSequence: str) -> dict[str, float]:
@@ -60,6 +60,7 @@ def CalculateAAComposition(ProteinSequence: str) -> dict[str, float]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateAAComposition(protein)
     """
+    _check_minimum_length(ProteinSequence, 1, "amino acid composition")
     _warn_about_unknown_letters(ProteinSequence)
     sequence_length = len(ProteinSequence)
     result: dict[str, float] = {}
@@ -87,6 +88,7 @@ def CalculateDipeptideComposition(ProteinSequence: str) -> dict[str, float]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateDipeptideComposition(protein)
     """
+    _check_minimum_length(ProteinSequence, 2, "dipeptide composition")
     _warn_about_unknown_letters(ProteinSequence)
     sequence_length = len(ProteinSequence)
     result = {}

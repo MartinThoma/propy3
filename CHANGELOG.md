@@ -7,6 +7,15 @@
   `X`, `U`, `*` or lowercase letters, with their position. Descriptors that
   failed with a `KeyError` now raise a `ValueError`. The composition and CTD
   descriptors return the same values as before, but issue a `UserWarning`.
+* BUG: The Moran and Geary descriptors of a protein whose residues all have the
+  same property value, for example a repeated amino acid, are not defined. Some of
+  them were still calculated from rounding errors. They now always raise a
+  `ValueError`.
+* ROB: Explain why a protein sequence is too short for a descriptor with a
+  `ValueError` instead of a `ZeroDivisionError`. For `GetPAAC()`, `GetAPAAC()` and
+  `GetALL()`, this is the case if `lamda` (default: 10) is not smaller than the
+  number of residues. `GetProDes("")` raises a `ValueError` as well, and
+  `ProteinCheck("")` returns 0.
 
 ## 2.1.0
 

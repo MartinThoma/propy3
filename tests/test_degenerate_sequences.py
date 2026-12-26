@@ -1,0 +1,87 @@
+"""Tests for sequences that are too short or too uniform for a descriptor."""
+
+import pytest
+
+from propy import CTD, AAComposition, AALetter, Autocorrelation, PseudoAAC
+from propy import QuasiSequenceOrder as QSO
+from propy.ProCheck import ProteinCheck
+from propy.PyPro import GetProDes
+
+PEPTIDE = "ACDEFGHIKL"
+
+
+@pytest.mark.parametrize("method", ["GetPAAC", "GetAPAAC", "GetALL"])
+def test_too_large_lamda_is_reported(method):
+    """A peptide that is not longer than lamda gives an error that names lamda."""
+    with pytest.raises(ValueError, match="lamda is 10 and the length is 10"):
+        getattr(GetProDes(PEPTIDE), method)()
+
+
+def test_short_peptide_works_with_smaller_lamda():
+    """All descriptors of a short peptide can be calculated with a smaller lamda."""
+    result = GetProDes(PEPTIDE).GetALL(paac_lamda=9, apaac_lamda=9)
+    assert "PAAC29" in result
+    assert "PAAC30" not in result
+
+
+@pytest.mark.parametrize(
+    "calculate_descriptors",
+    [
+        pytest.param(Autocorrelation.CalculateEachMoranAuto, id="moran"),
+        pytest.param(Autocorrelation.CalculateEachGearyAuto, id="geary"),
+    ],
+)
+@pytest.mark.parametrize(
+    "length",
+    [
+        pytest.param(2, id="2-residues"),
+        pytest.param(3, id="3-residues"),
+        pytest.param(7, id="7-residues"),
+        pytest.param(60, id="60-residues"),
+    ],
+)
+def test_autocorrelation_of_uniform_protein_is_rejected(calculate_descriptors, length):
+    """
+    Moran and Geary descriptors are not calculated for a repeated amino acid.
+
+    The variance is 0, but rounding can make it slightly larger, for example for
+    three alanines and the polarizability.
+    """
+    properties = zip(
+        Autocorrelation._AAProperty, Autocorrelation._AAPropertyName, strict=True
+    )
+    for values, name in properties:
+        for amino_acid in AALetter:
+            with pytest.raises(ValueError, match=f"same value of the property '{name}"):
+                calculate_descriptors(amino_acid * length, values, name)
+
+
+def test_empty_sequence_is_rejected():
+    """An empty sequence is reported when the descriptor object is created."""
+    with pytest.raises(ValueError, match="sequence is empty"):
+        GetProDes("")
+
+
+def test_empty_sequence_is_not_a_valid_protein():
+    """The sequence check returns 0 for an empty sequence."""
+    assert ProteinCheck("") == 0
+
+
+@pytest.mark.parametrize(
+    ("calculate_descriptors", "minimum"),
+    [
+        pytest.param(AAComposition.CalculateAAComposition, 1, id="composition"),
+        pytest.param(AAComposition.CalculateDipeptideComposition, 2, id="dipeptide"),
+        pytest.param(CTD.CalculateC, 1, id="ctd-composition"),
+        pytest.param(CTD.CalculateT, 2, id="ctd-transition"),
+        pytest.param(Autocorrelation.CalculateMoranAutoTotal, 2, id="moran"),
+        pytest.param(Autocorrelation.CalculateGearyAutoTotal, 2, id="geary"),
+        pytest.param(PseudoAAC.GetAAComposition, 1, id="pseudo-aac-composition"),
+        pytest.param(QSO.GetAAComposition, 1, id="quasi-sequence-order-composition"),
+    ],
+)
+def test_minimum_length_is_reported(calculate_descriptors, minimum):
+    """A descriptor names the number of amino acids that it needs at least."""
+    with pytest.raises(ValueError, match=f"at least {minimum} amino acid"):
+        calculate_descriptors("A" * (minimum - 1))
+    calculate_descriptors("AC"[:minimum])

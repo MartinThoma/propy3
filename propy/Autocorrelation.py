@@ -42,7 +42,7 @@ import math
 from typing import Any
 
 from propy import _load_json
-from propy.ProCheck import _explain_unknown_letters
+from propy.ProCheck import _check_minimum_length, _explain_unknown_letters
 
 AALetter: list[str] = list("ARNDCQEGHILKMFPSTWYV")
 
@@ -131,6 +131,21 @@ def NormalizeEachAAP(AAP: dict[Any, Any]) -> dict[Any, Any]:
     return result
 
 
+def _check_property_varies(values: list[float], descriptor: str, AAPName: str) -> None:
+    """
+    Raise a ValueError if all residues have the same value of a property.
+
+    The descriptor is divided by the variance of the values. Comparing the variance
+    with 0 is not enough, because rounding can make it slightly larger than 0.
+    """
+    if len(set(values)) == 1:
+        raise ValueError(
+            f"The {descriptor} is not defined for this protein, because all of its "
+            f"residues have the same value of the property {AAPName!r}. This happens, "
+            "for example, if the sequence repeats a single amino acid."
+        )
+
+
 def CalculateEachNormalizedMoreauBrotoAuto(
     ProteinSequence: str, AAP: dict[Any, Any], AAPName: str
 ) -> dict[str, float]:
@@ -210,6 +225,7 @@ def CalculateEachMoranAuto(
     >>> AAP, AAPName = _Hydrophobicity, "_Hydrophobicity"
     >>> result = CalculateEachMoranAuto(protein, AAP, AAPName)
     """
+    _check_minimum_length(ProteinSequence, 2, "Moran autocorrelation")
     AAPdic = NormalizeEachAAP(AAP)
 
     cds = 0
@@ -222,6 +238,7 @@ def CalculateEachMoranAuto(
         for char in ProteinSequence:
             cc.append(AAPdic[char])
 
+    _check_property_varies(cc, "Moran autocorrelation", AAPName)
     K = (_std(cc, ddof=0)) ** 2
 
     result = {}
@@ -274,6 +291,7 @@ def CalculateEachGearyAuto(
     >>> AAP, AAPName = _Hydrophobicity, "_Hydrophobicity"
     >>> result = CalculateEachGearyAuto(protein, AAP, AAPName)
     """
+    _check_minimum_length(ProteinSequence, 2, "Geary autocorrelation")
     AAPdic = NormalizeEachAAP(AAP)
 
     cc = []
@@ -281,6 +299,7 @@ def CalculateEachGearyAuto(
         for i in ProteinSequence:
             cc.append(AAPdic[i])
 
+    _check_property_varies(cc, "Geary autocorrelation", AAPName)
     K = _std(cc) ** 2
     result = {}
     for i in range(1, 31):

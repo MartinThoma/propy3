@@ -52,6 +52,16 @@ def _describe_unknown_letters(
     return message
 
 
+def _check_minimum_length(ProteinSequence: str, minimum: int, descriptor: str) -> None:
+    """Raise a ValueError if the sequence is too short for a descriptor."""
+    length = len(ProteinSequence)
+    if length < minimum:
+        raise ValueError(
+            f"The {descriptor} needs a protein sequence of at least {minimum} "
+            f"amino acid{'s' if minimum > 1 else ''}, but got {length}."
+        )
+
+
 def _get_caller_stack_level() -> int:
     """Get the stack level of the code that called propy, for warnings.warn."""
     level = 0
@@ -112,6 +122,7 @@ def ProteinCheck(ProteinSequence: str) -> int:
     >>> result = ProteinCheck(protein)
     """
     NumPro = len(ProteinSequence)
+    flag = 0
     for i in ProteinSequence:
         if i not in AALetter:
             flag = 0

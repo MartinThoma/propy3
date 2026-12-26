@@ -122,6 +122,17 @@ letters. Other letters, for example :code:`X` for an unknown amino acid,
 propy does not remove or replace such letters, because the right choice depends
 on what you want to do with the descriptors.
 
+The pseudo amino acid composition needs a protein that is longer than
+:code:`lamda`, which is 10 by default. Choose a smaller value for short peptides:
+
+.. code-block:: python
+
+   from propy.PyPro import GetProDes
+
+   peptide = GetProDes("ACDEFGHIKL")
+   print(peptide.GetPAAC(lamda=5))
+   print(peptide.GetALL(paac_lamda=5, apaac_lamda=5))
+
 
 Obtaining the property from the AAindex database
 ================================================

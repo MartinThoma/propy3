@@ -40,7 +40,7 @@ import math
 from typing import Any
 
 from propy import AALetter
-from propy.ProCheck import _warn_about_unknown_letters
+from propy.ProCheck import _check_minimum_length, _warn_about_unknown_letters
 
 _Hydrophobicity = {"1": "RKEDQN", "2": "GASTPHY", "3": "CLVIMFW"}
 # '1'stand for Polar; '2'stand for Neutral, '3' stand for Hydrophobicity
@@ -149,6 +149,7 @@ def CalculateComposition(
     >>> AAProperty, AAPName = _Hydrophobicity, "_Hydrophobicity"
     >>> result = CalculateComposition(protein, AAProperty, AAPName)
     """
+    _check_minimum_length(ProteinSequence, 1, "CTD composition")
     TProteinSequence = StringtoNum(ProteinSequence, AAProperty)
     result = {}
     num = len(TProteinSequence)
@@ -185,6 +186,7 @@ def CalculateTransition(
     >>> AAProperty, AAPName = _Hydrophobicity, "_Hydrophobicity"
     >>> result = CalculateTransition(protein, AAProperty, AAPName)
     """
+    _check_minimum_length(ProteinSequence, 2, "CTD transition")
     TProteinSequence = StringtoNum(ProteinSequence, AAProperty)
     Result = {}
     num = len(TProteinSequence)

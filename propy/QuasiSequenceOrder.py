@@ -42,7 +42,11 @@ import math
 from typing import Any
 
 from propy import AALetter, _load_json
-from propy.ProCheck import _explain_unknown_letters, _warn_about_unknown_letters
+from propy.ProCheck import (
+    _check_minimum_length,
+    _explain_unknown_letters,
+    _warn_about_unknown_letters,
+)
 
 # Distance is the Schneider-Wrede physicochemical distance matrix
 # used by Chou et. al.
@@ -258,6 +262,7 @@ def GetAAComposition(ProteinSequence: str) -> dict[str, float]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateAAComposition(protein)
     """
+    _check_minimum_length(ProteinSequence, 1, "amino acid composition")
     _warn_about_unknown_letters(ProteinSequence)
     LengthSequence = len(ProteinSequence)
     result: dict[str, float] = {}
