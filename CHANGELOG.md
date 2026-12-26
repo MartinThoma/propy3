@@ -21,6 +21,7 @@ Other changes:
   same property value, for example a repeated amino acid, are not defined. Some of
   them were still calculated from rounding errors. They now always raise a
   `ValueError`.
+* BUG: `median()` of an AAindex entry ignored values that are 0.
 * ROB: Explain why a protein sequence is too short for a descriptor with a
   `ValueError` instead of a `ZeroDivisionError`. For `GetPAAC()`, `GetAPAAC()` and
   `GetALL()`, this is the case if `lamda` (default: 10) is not smaller than the

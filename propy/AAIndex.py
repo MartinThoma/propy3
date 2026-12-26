@@ -70,7 +70,7 @@ class Record:
         return self.get(aai)
 
     def median(self):
-        x = sorted(_f for _f in list(self.index.values()) if _f)
+        x = sorted(value for value in self.index.values() if value is not None)
         half = len(x) // 2
         if len(x) % 2 == 1:
             return x[half]
@@ -116,7 +116,7 @@ class MatrixRecord(Record):
     def median(self):
         x = []
         for y in self.index:
-            x.extend([_f for _f in y if _f])
+            x.extend([value for value in y if value is not None])
         x.sort()
         if len(x) % 2 == 1:
             return x[len(x) // 2]

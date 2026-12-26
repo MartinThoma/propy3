@@ -154,10 +154,11 @@ def test_all_fields_of_an_entry_are_parsed(tmp_path):
     [
         pytest.param("20.", 10.5, id="even-number-of-values"),
         pytest.param("NA ", 10.0, id="odd-number-because-of-missing-value"),
+        pytest.param(" 0.", 9.5, id="zero-is-a-value"),
     ],
 )
 def test_median_of_property(tmp_path, last_value, median):
-    """The median of a property ignores missing values."""
+    """The median of a property ignores missing values, but not zeros."""
     record = load_entry(tmp_path, PROPERTY_ENTRY.replace("20.", last_value))
     assert record.median() == median
 
@@ -167,10 +168,14 @@ def test_median_of_property(tmp_path, last_value, median):
     [
         pytest.param(TRIANGULAR_MATRIX_ENTRY, 2.0, id="odd-number-of-values"),
         pytest.param(FULL_MATRIX_ENTRY, 2.5, id="even-number-of-values"),
+        pytest.param(FULL_MATRIX_ENTRY.replace("8.", "0."), 1.5, id="zero-is-a-value"),
+        pytest.param(
+            FULL_MATRIX_ENTRY.replace("8.", "NA"), 2.0, id="missing-value-is-ignored"
+        ),
     ],
 )
 def test_median_of_matrix(tmp_path, entry, median):
-    """The median of a matrix considers the values of all rows."""
+    """The median of a matrix considers the values of all rows, including zeros."""
     record = load_entry(tmp_path, entry, AAIndex.MatrixRecord)
     assert record.median() == median
 
