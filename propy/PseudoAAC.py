@@ -568,8 +568,6 @@ def GetPseudoAAC1(ProteinSequence, lamda=30, weight=0.05, AAP=None):
     Computing the first 20 of type I pseudo-amino acid compostion descriptors
     based on the given properties.
     """
-    if AAP is None:
-        AAP = []
     _check_lamda(ProteinSequence, lamda)
     rightpart = 0.0
     for i in range(lamda):
@@ -591,8 +589,6 @@ def GetPseudoAAC2(ProteinSequence, lamda: int = 30, weight: float = 0.05, AAP=No
     Compute the last lamda of type I pseudo-amino acid compostion descriptors
     based on the given properties.
     """
-    if AAP is None:
-        AAP = []
     _check_lamda(ProteinSequence, lamda)
     rightpart = []
     for i in range(lamda):
@@ -643,8 +639,6 @@ def GetPseudoAAC(ProteinSequence: str, lamda: int = 30, weight: float = 0.05, AA
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = GetPseudoAAC(protein, AAP=[_Hydrophobicity, _hydrophilicity])
     """
-    if AAP is None:
-        AAP = []
     res: dict[Any, Any] = {}
     res.update(GetPseudoAAC1(ProteinSequence, lamda, weight, AAP))
     res.update(GetPseudoAAC2(ProteinSequence, lamda, weight, AAP))

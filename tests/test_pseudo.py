@@ -199,3 +199,14 @@ def test_pseudo_aac_descriptors_sum_to_100_percent(calculate_descriptors, names)
     assert list(result) == names
     assert sum(result.values()) == pytest.approx(100, abs=0.02)
     assert list(result.values()) == [round(value, 3) for value in result.values()]
+
+
+def test_correlation_factor_is_mean_of_squared_differences():
+    """
+    The type I correlation factor is the mean squared difference over all pairs.
+
+    The property is 1 for A and -1 for L, which is already normalized. The pairs of
+    AALA have the squared differences 0, 4 and 4.
+    """
+    values = dict.fromkeys("ARNDCQEGHI", 1.0) | dict.fromkeys("LKMFPSTWYV", -1.0)
+    assert PseudoAAC.GetSequenceOrderCorrelationFactor("AALA", 1, [values]) == 2.667

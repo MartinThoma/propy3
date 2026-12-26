@@ -159,3 +159,15 @@ def test_composition_part_is_precise_for_large_distances():
     result = QSO.GetQuasiSequenceOrder1("AAC", 2, 1.0, distances)
     assert result["QSO1"] == 2.22222e-07
     assert result["QSO5"] == 1.11111e-07
+
+
+def test_coupling_number_is_rounded_to_3_decimals():
+    """The coupling number has 3 decimals."""
+    assert QSO.GetSequenceOrderCouplingNumber("AC", 1, {"AC": 1.11}) == 1.232
+
+
+def test_amino_acid_composition_is_given_as_fraction():
+    """The amino acid composition of this module is a fraction, not a percentage."""
+    result = QSO.GetAAComposition("AAC")
+    assert list(result) == AALetter
+    assert {k: v for k, v in result.items() if v} == {"A": 0.667, "C": 0.333}

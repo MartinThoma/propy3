@@ -209,8 +209,6 @@ class GetProDes:
         >>> AAP = GetProDes(protein).GetAAindex1("KRIW790103", path=None)
         >>> result = GetProDes(protein).GetPAACp(lamda=10, weight=0.05, AAP=[AAP])
         """
-        if AAP is None:
-            AAP = []
         res = GetPseudoAAC(self.ProteinSequence, lamda=lamda, weight=weight, AAP=AAP)
         return res
 
@@ -282,8 +280,6 @@ class GetProDes:
         >>> matrix = GetProDes(protein).GetAAindex23("GRAR740104", path=None)
         >>> result = GetProDes(protein).GetSOCNp(maxlag=45, distancematrix=matrix)
         """
-        if distancematrix is None:
-            distancematrix = {}
         res = GetSequenceOrderCouplingNumberp(
             self.ProteinSequence, maxlag=maxlag, distancematrix=distancematrix
         )
@@ -329,8 +325,6 @@ class GetProDes:
         >>> matrix = GetProDes(protein).GetAAindex23("GRAR740104", path=None)
         >>> result = GetProDes(protein).GetQSOp(maxlag=30, distancematrix=matrix)
         """
-        if distancematrix is None:
-            distancematrix = {}
         res = GetQuasiSequenceOrderp(
             self.ProteinSequence,
             maxlag=maxlag,

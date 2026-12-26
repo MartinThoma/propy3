@@ -35,7 +35,6 @@ References
        Genetics, 1999, 35, 401-407.
 """
 
-import copy
 import math
 from typing import Any
 
@@ -113,7 +112,7 @@ def StringtoNum(ProteinSequence: str, AAProperty: dict[Any, Any]) -> str:
     """
     classified_letters = "".join(AAProperty.values())
     _warn_about_unknown_letters(ProteinSequence, [*AALetter, *classified_letters])
-    hardProteinSequence = copy.deepcopy(ProteinSequence)
+    hardProteinSequence = ProteinSequence
     for k, m in list(AAProperty.items()):
         for index in m:
             hardProteinSequence = hardProteinSequence.replace(index, k)

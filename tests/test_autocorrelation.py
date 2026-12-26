@@ -103,3 +103,33 @@ def test_autocorrelation_total_has_all_descriptors():
         expected.update(expected_of_kind)
     assert len(expected) == 720
     assert CalculateAutoTotal(PROTEIN) == expected
+
+
+@pytest.mark.parametrize(
+    ("kind", "prefix", "expected"),
+    [
+        pytest.param(
+            "NormalizedMoreauBrotoAuto",
+            "MoreauBrotoAuto",
+            [-0.5, 0.333, 0.0, -1.0],
+            id="moreau-broto",
+        ),
+        pytest.param(
+            "MoranAuto", "MoranAuto", [-0.583, 0.389, -0.167, -1.0], id="moran"
+        ),
+        pytest.param("GearyAuto", "GearyAuto", [1.25, 0.556, 0.833, 1.667], id="geary"),
+    ],
+)
+def test_autocorrelation_of_short_protein(kind, prefix, expected):
+    """
+    The descriptors are 0 for a lag that is not less than the length of the protein.
+
+    The property is 1 for A and -1 for L, which is already normalized. For AALAL, the
+    mean is 0.2, the variance is 0.96 and the sample variance is 1.2.
+    """
+    values = dict.fromkeys("ARNDCQEGHI", 1.0) | dict.fromkeys("LKMFPSTWYV", -1.0)
+    result = getattr(Autocorrelation, f"CalculateEach{kind}")("AALAL", values, "p")
+    expected_values = expected + [0.0] * 26
+    assert result == {
+        f"{prefix}p{lag}": value for lag, value in enumerate(expected_values, 1)
+    }

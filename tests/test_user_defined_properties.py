@@ -86,8 +86,32 @@ def test_missing_user_defined_property_is_reported(function, message):
 )
 def test_incomplete_property_is_reported(normalize):
     """A property that does not cover all 20 amino acids is rejected."""
-    with pytest.raises(ValueError, match="20 amino acids, but got 1"):
+    with pytest.raises(ValueError, match="AAP") as error:
         normalize({"A": 1.0})
+    assert str(error.value) == (
+        "The property (AAP) must contain a value for each of the 20 amino acids, but "
+        "got 1 values."
+    )
+
+
+def test_error_for_missing_distances_explains_the_solution():
+    """The error for a missing distance matrix says where to get one."""
+    with pytest.raises(ValueError, match="distancematrix") as error:
+        QuasiSequenceOrder.GetSequenceOrderCouplingNumber("AC", 1, {})
+    assert str(error.value) == (
+        "distancematrix must contain a distance for each of the 400 pairs of amino "
+        "acids. GetAAIndex23 returns such a matrix."
+    )
+
+
+def test_error_for_missing_properties_explains_the_solution():
+    """The error for missing properties shows how to pass them."""
+    with pytest.raises(ValueError, match="AAP") as error:
+        PseudoAAC.GetPseudoAAC("ACD", lamda=1)
+    assert str(error.value) == (
+        "AAP must contain at least one property, for example "
+        "AAP=[_Hydrophobicity, _hydrophilicity]."
+    )
 
 
 def test_user_defined_properties_match_builtin_descriptors():

@@ -23,6 +23,7 @@ import pytest
 
 from propy import AAIndex, AALetter
 from propy.AAIndex import GetAAIndex1, GetAAIndex23
+from propy.PyPro import GetProDes
 
 HEADER = (
     "I    A/L     R/K     N/M     D/F     C/P     Q/S     E/T     G/W     H/Y     I/V"
@@ -131,6 +132,31 @@ def test_missing_file_is_downloaded(tmp_path, monkeypatch):
     assert urls == ["https://www.genome.jp/ftp/db/community/aaindex/aaindex1"]
     assert (tmp_path / "aaindex1").exists()
     assert AAIndex.get("TEST000001")["R"] == 2.0
+
+
+@pytest.mark.parametrize(
+    ("get_values", "name", "key"),
+    [
+        pytest.param(GetAAIndex1, "TEST000001", "R", id="property"),
+        pytest.param(GetAAIndex23, "TEST000002", "AR", id="matrix"),
+        pytest.param(GetProDes("A").GetAAindex1, "TEST000001", "R", id="GetAAindex1"),
+        pytest.param(
+            GetProDes("A").GetAAindex23, "TEST000002", "AR", id="GetAAindex23"
+        ),
+    ],
+)
+def test_entries_are_read_from_the_given_directory(
+    tmp_path, monkeypatch, get_values, name, key
+):
+    """The aaindex files are read from the given path, by default the current one."""
+    (tmp_path / "aaindex1").write_text(PROPERTY_ENTRY, encoding="utf-8")
+    (tmp_path / "aaindex2").write_text(TRIANGULAR_MATRIX_ENTRY, encoding="utf-8")
+    (tmp_path / "aaindex3").write_text(FULL_MATRIX_ENTRY, encoding="utf-8")
+    assert get_values(name, path=str(tmp_path))[key] == 2.0
+
+    AAIndex._aaindex.clear()
+    monkeypatch.chdir(tmp_path)
+    assert get_values(name)[key] == 2.0
 
 
 def test_all_fields_of_an_entry_are_parsed(tmp_path):

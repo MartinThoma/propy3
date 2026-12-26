@@ -59,7 +59,9 @@ _Distance2: dict[str, int] = _load_json("grantham-chemical-distance-matrix.json"
 
 
 def GetSequenceOrderCouplingNumber(
-    ProteinSequence: str, d: int = 1, distancematrix: dict[str, float] = _Distance1
+    ProteinSequence: str,
+    d: int = 1,
+    distancematrix: dict[str, float] | None = _Distance1,
 ):
     """
     Compute the dth-rank sequence order coupling number for a protein.
@@ -125,8 +127,6 @@ def GetSequenceOrderCouplingNumberp(
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = GetSequenceOrderCouplingNumberp(protein, distancematrix=_Distance1)
     """
-    if distancematrix is None:
-        distancematrix = {}
     Tau = {}
     for i in range(maxlag):
         Tau["tau" + str(i + 1)] = GetSequenceOrderCouplingNumber(
@@ -311,8 +311,6 @@ def GetQuasiSequenceOrder1(
 
     see :py:func:`GetQuasiSequenceOrder` for the choice of parameters.
     """
-    if distancematrix is None:
-        distancematrix = {}
     rightpart = 0.0
     for i in range(maxlag):
         rightpart = rightpart + GetSequenceOrderCouplingNumber(
@@ -348,8 +346,6 @@ def GetQuasiSequenceOrder2(
 
     see :py:func:`GetQuasiSequenceOrder` for the choice of parameters.
     """
-    if distancematrix is None:
-        distancematrix = {}
     rightpart = []
     for i in range(maxlag):
         rightpart.append(
@@ -587,8 +583,6 @@ def GetQuasiSequenceOrderp(
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = GetQuasiSequenceOrderp(protein, distancematrix=_Distance1)
     """
-    if distancematrix is None:
-        distancematrix = {}
     result: dict[Any, Any] = {}
     result.update(
         GetQuasiSequenceOrder1(ProteinSequence, maxlag, weight, distancematrix)

@@ -108,6 +108,12 @@ def test_empty_sequence_is_not_a_valid_protein():
             "amino acid composition",
             id="quasi-sequence-order-composition",
         ),
+        pytest.param(
+            QSO.GetQuasiSequenceOrder1SW,
+            1,
+            "amino acid composition",
+            id="quasi-sequence-order",
+        ),
     ],
 )
 def test_minimum_length_is_reported(calculate_descriptors, minimum, descriptor):
@@ -116,3 +122,44 @@ def test_minimum_length_is_reported(calculate_descriptors, minimum, descriptor):
     with pytest.raises(ValueError, match=message):
         calculate_descriptors("A" * (minimum - 1))
     calculate_descriptors("AC"[:minimum])
+
+
+@pytest.mark.parametrize(
+    ("calculate_descriptors", "descriptor"),
+    [
+        pytest.param(
+            Autocorrelation.CalculateEachMoranAuto, "Moran autocorrelation", id="moran"
+        ),
+        pytest.param(
+            Autocorrelation.CalculateEachGearyAuto, "Geary autocorrelation", id="geary"
+        ),
+    ],
+)
+def test_error_for_uniform_protein_explains_the_reason(
+    calculate_descriptors, descriptor
+):
+    """The error for a repeated amino acid names the descriptor and the property."""
+    with pytest.raises(ValueError, match="not defined") as error:
+        calculate_descriptors("AAA", Autocorrelation._Steric, "Steric")
+    assert str(error.value) == (
+        f"The {descriptor} is not defined for this protein, because all of its "
+        "residues have the same value of the property 'Steric'. This happens, for "
+        "example, if the sequence repeats a single amino acid."
+    )
+
+
+def test_error_for_too_large_lamda_explains_the_solution():
+    """The error for a too large lamda names the parameters that have to be changed."""
+    with pytest.raises(ValueError, match="lamda") as error:
+        PseudoAAC.GetAPseudoAAC("A", lamda=1)
+    assert str(error.value) == (
+        "lamda must be smaller than the length of the protein sequence, but lamda is 1 "
+        "and the length is 1. Pass a smaller lamda (for GetALL: paac_lamda and "
+        "apaac_lamda)."
+    )
+
+
+def test_error_for_empty_sequence_does_not_blame_lamda():
+    """An empty sequence is reported as such if lamda is 0."""
+    with pytest.raises(ValueError, match="at least 1 amino acid, but got 0"):
+        PseudoAAC.GetAPseudoAAC("", lamda=0)

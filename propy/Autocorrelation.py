@@ -187,14 +187,9 @@ def CalculateEachNormalizedMoreauBrotoAuto(
                 temp = (
                     temp + AAPdic[ProteinSequence[j]] * AAPdic[ProteinSequence[j + i]]
                 )
-        if len(ProteinSequence) - i == 0:
-            result["MoreauBrotoAuto" + AAPName + str(i)] = round(
-                temp / (len(ProteinSequence)), 3
-            )
-        else:
-            result["MoreauBrotoAuto" + AAPName + str(i)] = round(
-                temp / (len(ProteinSequence) - i), 3
-            )
+        # There are no pairs, and temp is 0, if the lag is not less than the length
+        pairs = max(len(ProteinSequence) - i, 1)
+        result["MoreauBrotoAuto" + AAPName + str(i)] = round(temp / pairs, 3)
     return result
 
 
@@ -248,14 +243,9 @@ def CalculateEachMoranAuto(
             temp = temp + (AAPdic[ProteinSequence[j]] - Pmean) * (
                 AAPdic[ProteinSequence[j + i]] - Pmean
             )
-        if len(ProteinSequence) - i == 0:
-            result["MoranAuto" + AAPName + str(i)] = round(
-                temp / (len(ProteinSequence)) / K, 3
-            )
-        else:
-            result["MoranAuto" + AAPName + str(i)] = round(
-                temp / (len(ProteinSequence) - i) / K, 3
-            )
+        # There are no pairs, and temp is 0, if the lag is not less than the length
+        pairs = max(len(ProteinSequence) - i, 1)
+        result["MoranAuto" + AAPName + str(i)] = round(temp / pairs / K, 3)
 
     return result
 
@@ -309,14 +299,9 @@ def CalculateEachGearyAuto(
                 temp
                 + (AAPdic[ProteinSequence[j]] - AAPdic[ProteinSequence[j + i]]) ** 2
             )
-        if len(ProteinSequence) - i == 0:
-            result["GearyAuto" + AAPName + str(i)] = round(
-                temp / (2 * (len(ProteinSequence))) / K, 3
-            )
-        else:
-            result["GearyAuto" + AAPName + str(i)] = round(
-                temp / (2 * (len(ProteinSequence) - i)) / K, 3
-            )
+        # There are no pairs, and temp is 0, if the lag is not less than the length
+        pairs = max(len(ProteinSequence) - i, 1)
+        result["GearyAuto" + AAPName + str(i)] = round(temp / (2 * pairs) / K, 3)
     return result
 
 
