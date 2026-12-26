@@ -154,3 +154,48 @@ def test_normalization_count_is_independent_of_length(
 
     assert calls_short > 0
     assert len(calls) == calls_short
+
+
+def test_amphiphilic_correlation_of_two_residues():
+    """The type II correlations are the products of the normalized properties."""
+    hydrophobicity = {"A": 0.5, "C": 1.2345}
+    hydrophilicity = {"A": 2.0, "C": -0.3333}
+    result = PseudoAAC._calculate_correlations_for_apaac(
+        "A", "C", [hydrophobicity, hydrophilicity]
+    )
+    assert result == (0.617, -0.667)
+
+
+@pytest.mark.parametrize(
+    "lag", [pytest.param(1, id="neighbours"), pytest.param(2, id="lag-2")]
+)
+def test_amphiphilic_correlation_factor_is_mean_of_products(lag):
+    """The type II correlation factors are means over the pairs with a distance of k."""
+    protein = "ACDWKR"
+    result = PseudoAAC.GetSequenceOrderCorrelationFactorForAPAAC(protein, k=lag)
+    expected = []
+    for prop in (_Hydrophobicity, _hydrophilicity):
+        values = [PseudoAAC.NormalizeEachAAP(prop)[residue] for residue in protein]
+        products = [a * b for a, b in zip(values, values[lag:], strict=False)]
+        expected.append(sum(products) / len(products))
+    assert result == pytest.approx(expected, abs=0.001)
+    assert result == [round(value, 3) for value in result]
+
+
+@pytest.mark.parametrize(
+    ("calculate_descriptors", "names"),
+    [
+        pytest.param(
+            _GetPseudoAAC, [f"PAAC{number}" for number in range(1, 26)], id="type-1"
+        ),
+        pytest.param(
+            GetAPseudoAAC, [f"APAAC{number}" for number in range(1, 31)], id="type-2"
+        ),
+    ],
+)
+def test_pseudo_aac_descriptors_sum_to_100_percent(calculate_descriptors, names):
+    """The composition and the correlation factors together are 100 %."""
+    result = calculate_descriptors("ACDEFGHIKLMNPQRSTVWY", lamda=5, weight=0.2)
+    assert list(result) == names
+    assert sum(result.values()) == pytest.approx(100, abs=0.02)
+    assert list(result.values()) == [round(value, 3) for value in result.values()]

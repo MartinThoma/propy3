@@ -16,6 +16,8 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor,
 # Boston, MA  02110-1301, USA.
+import pytest
+
 from propy.GetSubSeq import GetSubSequence
 
 
@@ -33,3 +35,16 @@ def test_unknown_central_amino_acid_falls_back_to_second_residue():
     result = GetSubSequence(protein, ToAA="X", window=1)
     assert result == ["ACD", "FCG"]
     assert result == GetSubSequence(protein, ToAA="C", window=1)
+
+
+@pytest.mark.parametrize(
+    ("window", "expected"),
+    [
+        pytest.param(0, ["S", "S"], id="only-the-residue"),
+        pytest.param(1, ["ASA", "CSD"], id="touches-both-ends"),
+        pytest.param(2, [], id="exceeds-both-ends"),
+    ],
+)
+def test_only_complete_sub_sequences_are_returned(window, expected):
+    """A sub-sequence that would exceed the start or end of the protein is left out."""
+    assert GetSubSequence("ASACSD", ToAA="S", window=window) == expected

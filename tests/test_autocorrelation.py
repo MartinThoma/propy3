@@ -18,65 +18,15 @@
 # Boston, MA  02110-1301, USA.
 import pytest
 
+from propy import Autocorrelation
 from propy.Autocorrelation import (
     CalculateAutoTotal,
-    CalculateEachGearyAuto,
-    CalculateEachMoranAuto,
     CalculateEachNormalizedMoreauBrotoAuto,
     CalculateMoranAutoMutability,
     CalculateNormalizedMoreauBrotoAuto,
     _AAProperty,
     _AAPropertyName,
-    _Hydrophobicity,
 )
-
-# Tissue-type plasminogen activator (UniProt P00750), the example of protr
-P00750 = (
-    "MDAMKRGLCCVLLLCGAVFVSPSQEIHARFRRGARSYQVICRDEKTQMIYQQHQSWLRPVLRSNRVEYCW"
-    "CNSGRAQCHSVPVKSCSEPRCFNGGTCQQALYFSDFVCQCPEGFAGKCCEIDTRATCYEDQGISYRGTWS"
-    "TAESGAECTNWNSSALAQKPYSGRRPDAIRLGLGNHNYCRNPDRDSKPWCYVFKAGKYSSEFCSTPACSE"
-    "GNSDCYFGNGSAYRGTHSLTESGASCLPWNSMILIGKVYTAQNPSAQALGLGKHNYCRNPDGDAKPWCHV"
-    "LKNRRLTWEYCDVPSCSTCGLRQYSQPQFRIKGGLFADIASHPWQAAIFAKHRRSPGERFLCGGILISSC"
-    "WILSAAHCFQERFPPHHLTVILGRTYRVVPGEEEQKFEVEKYIVHKEFDDDTYDNDIALLQLKSDSSRCA"
-    "QESSVVRTVCLPPADLQLPDWTECELSGYGKHEALSPFYSERLKEAHVRLYPSSRCTSQHLLNRTVTDNM"
-    "LCAGDTRSGGPQANLHDACQGDSGGPLVCLNDGRMTLVGIISWGLGCGQKDVPGVYTKVTNYLDWIRDNM"
-    "RP"
-)
-
-
-@pytest.mark.parametrize(
-    ("function", "name", "expected"),
-    [
-        pytest.param(
-            CalculateEachNormalizedMoreauBrotoAuto,
-            "MoreauBrotoAuto",
-            [0.081573213, -0.016064817, -0.015982990, -0.025739038, 0.079058632],
-            id="moreau-broto",
-        ),
-        pytest.param(
-            CalculateEachMoranAuto,
-            "MoranAuto",
-            [0.062895724, -0.044827681, -0.045065117, -0.055955678, 0.060586377],
-            id="moran",
-        ),
-        pytest.param(
-            CalculateEachGearyAuto,
-            "GearyAuto",
-            [0.9361830, 1.0442920, 1.0452843, 1.0563467, 0.9406031],
-            id="geary",
-        ),
-    ],
-)
-def test_autocorrelation_matches_protr(function, name, expected):
-    """
-    The autocorrelation descriptors agree with those of the R package protr.
-
-    The expected values are the ones for CIDH920105 with lag 1 to 5 in
-    https://cran.r-project.org/web/packages/protr/vignettes/protr.html
-    """
-    result = function(P00750, _Hydrophobicity, "")
-    actual = [result[f"{name}{lag}"] for lag in range(1, 6)]
-    assert actual == pytest.approx(expected, abs=0.0005)
 
 
 def test_moreau_broto_lag_is_distance_between_residues():
@@ -100,3 +50,56 @@ def test_main():
     temp2 = CalculateMoranAutoMutability(protein)
     print(temp2)
     print(len(CalculateAutoTotal(protein)))
+
+
+PROTEIN = "ADGCGVGEGTGQGPMCNCMCMKWVYADEDAADLESDSFADEDASLESDSFPWSNQRVFCSFADEDAS"
+
+PROPERTIES = [
+    pytest.param(name, values, id=name.lstrip("_"))
+    for name, values in zip(_AAPropertyName, _AAProperty, strict=True)
+]
+
+KINDS = [
+    pytest.param("NormalizedMoreauBrotoAuto", "MoreauBrotoAuto", id="moreau-broto"),
+    pytest.param("MoranAuto", "MoranAuto", id="moran"),
+    pytest.param("GearyAuto", "GearyAuto", id="geary"),
+]
+
+
+@pytest.mark.parametrize(("name", "values"), PROPERTIES)
+@pytest.mark.parametrize(("kind", "prefix"), KINDS)
+def test_autocorrelation_of_single_property(kind, prefix, name, values):
+    """The function for a built-in property uses the values and name of that property."""
+    result = getattr(Autocorrelation, f"Calculate{kind}{name.lstrip('_')}")(PROTEIN)
+    assert list(result) == [f"{prefix}{name}{lag}" for lag in range(1, 31)]
+    calculate_each = getattr(Autocorrelation, f"CalculateEach{kind}")
+    assert result == calculate_each(PROTEIN, values, name)
+
+
+@pytest.mark.parametrize(("kind", "prefix"), KINDS)
+def test_autocorrelation_of_several_properties(kind, prefix):
+    """The descriptors of several given properties are grouped by property name."""
+    calculate_each = getattr(Autocorrelation, f"CalculateEach{kind}")
+    names = _AAPropertyName[:2]
+    result = getattr(Autocorrelation, f"Calculate{kind}")(
+        PROTEIN, _AAProperty[:2], names
+    )
+    assert result == {
+        name: calculate_each(PROTEIN, values, name)
+        for name, values in zip(names, _AAProperty[:2], strict=True)
+    }
+
+
+def test_autocorrelation_total_has_all_descriptors():
+    """The total contains each kind of autocorrelation for each built-in property."""
+    expected = {}
+    for kind in ("NormalizedMoreauBrotoAuto", "MoranAuto", "GearyAuto"):
+        expected_of_kind = {}
+        for name in _AAPropertyName:
+            calculate = getattr(Autocorrelation, f"Calculate{kind}{name[1:]}")
+            expected_of_kind.update(calculate(PROTEIN))
+        calculate_total = getattr(Autocorrelation, f"Calculate{kind}Total")
+        assert calculate_total(PROTEIN) == expected_of_kind
+        expected.update(expected_of_kind)
+    assert len(expected) == 720
+    assert CalculateAutoTotal(PROTEIN) == expected

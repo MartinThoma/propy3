@@ -12,6 +12,8 @@ Other changes:
 
 * BUG: `GetProteinSequenceFromTxt` numbered the downloaded sequences by the line in
   the file, so that empty lines were counted as well.
+* TST: Compare the descriptors with those of the R package protr and add tests for
+  weaknesses that mutation testing found.
 
 ## 2.2.0
 

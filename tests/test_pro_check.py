@@ -16,9 +16,25 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor,
 # Boston, MA  02110-1301, USA.
+import pytest
+
 from propy.ProCheck import ProteinCheck
 
 
 def test_main():
     protein = "ADGCGVGEGTGQGPMCNCMCMKWVYADEDAADLESDSFADEDASLESDSFPWSNQRVFCSFADEDASU"
     print(ProteinCheck(protein))
+
+
+@pytest.mark.parametrize(
+    ("protein", "expected"),
+    [
+        pytest.param("ACDEF", 5, id="valid"),
+        pytest.param("XACDEF", 0, id="unknown-letter-first"),
+        pytest.param("ACXDEF", 0, id="unknown-letter-inside"),
+        pytest.param("ACDEFX", 0, id="unknown-letter-last"),
+    ],
+)
+def test_check_returns_length_of_valid_protein(protein, expected):
+    """The sequence check returns the length, or 0 if a letter is no amino acid."""
+    assert ProteinCheck(protein) == expected

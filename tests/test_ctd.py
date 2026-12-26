@@ -18,7 +18,10 @@
 # Boston, MA  02110-1301, USA.
 import pytest
 
+from propy import CTD
 from propy.CTD import CalculateCTD, CalculateDistribution
+
+PROTEIN = "ADGCGVGEGTGQGPMCNCMCMKWVYADEDAADLESDSFADEDASLESDSFPWSNQRVFCSFADEDAS"
 
 
 def test_main():
@@ -80,3 +83,66 @@ def test_distribution_positions_of_class(protein, positions):
     assert [result[f"pD1{percentile}"] for percentile in percentiles] == [
         round(position / len(protein) * 100, 3) for position in positions
     ]
+
+
+def test_composition_and_transition_of_classes():
+    """
+    The composition and transition are the frequencies of classes and class changes.
+
+    As classes, ACADCDAC is 12131312 with 3 as D: the 7 pairs are 12, 21, 13, 32,
+    23, 31 and 12.
+    """
+    classes = {"1": "A", "2": "C", "3": "D"}
+    assert CTD.CalculateComposition("AACDDDC", classes, "p") == {
+        "pC1": 0.286,
+        "pC2": 0.286,
+        "pC3": 0.429,
+    }
+    assert CTD.CalculateTransition("ACADCDAC", classes, "p") == {
+        "pT12": 0.429,
+        "pT13": 0.286,
+        "pT23": 0.286,
+    }
+
+
+@pytest.mark.parametrize(
+    ("name", "classes"),
+    [
+        pytest.param(name, classes, id=name.lstrip("_"))
+        for name, classes in zip(CTD._AATPropertyName, CTD._AATProperty, strict=True)
+    ],
+)
+@pytest.mark.parametrize(
+    ("kind", "suffixes"),
+    [
+        pytest.param("Composition", ["C1", "C2", "C3"], id="composition"),
+        pytest.param("Transition", ["T12", "T13", "T23"], id="transition"),
+        pytest.param(
+            "Distribution",
+            [
+                f"D{number}{percentile}"
+                for number in "123"
+                for percentile in ("001", "025", "050", "075", "100")
+            ],
+            id="distribution",
+        ),
+    ],
+)
+def test_ctd_of_single_property(kind, suffixes, name, classes):
+    """The function for a built-in property uses the classes and name of that property."""
+    result = getattr(CTD, f"Calculate{kind}{name.lstrip('_')}")(PROTEIN)
+    assert list(result) == [f"{name}{suffix}" for suffix in suffixes]
+    assert result == getattr(CTD, f"Calculate{kind}")(PROTEIN, classes, name)
+
+
+def test_ctd_has_all_descriptors():
+    """The CTD descriptors contain each kind of descriptor for each built-in property."""
+    expected = {}
+    for kind in ("Composition", "Transition", "Distribution"):
+        expected_of_kind = {}
+        for name in CTD._AATPropertyName:
+            expected_of_kind.update(getattr(CTD, f"Calculate{kind}{name[1:]}")(PROTEIN))
+        assert getattr(CTD, f"Calculate{kind[0]}")(PROTEIN) == expected_of_kind
+        expected.update(expected_of_kind)
+    assert len(expected) == 147
+    assert CalculateCTD(PROTEIN) == expected

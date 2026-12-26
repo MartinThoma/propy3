@@ -68,20 +68,51 @@ def test_empty_sequence_is_not_a_valid_protein():
 
 
 @pytest.mark.parametrize(
-    ("calculate_descriptors", "minimum"),
+    ("calculate_descriptors", "minimum", "descriptor"),
     [
-        pytest.param(AAComposition.CalculateAAComposition, 1, id="composition"),
-        pytest.param(AAComposition.CalculateDipeptideComposition, 2, id="dipeptide"),
-        pytest.param(CTD.CalculateC, 1, id="ctd-composition"),
-        pytest.param(CTD.CalculateT, 2, id="ctd-transition"),
-        pytest.param(Autocorrelation.CalculateMoranAutoTotal, 2, id="moran"),
-        pytest.param(Autocorrelation.CalculateGearyAutoTotal, 2, id="geary"),
-        pytest.param(PseudoAAC.GetAAComposition, 1, id="pseudo-aac-composition"),
-        pytest.param(QSO.GetAAComposition, 1, id="quasi-sequence-order-composition"),
+        pytest.param(
+            AAComposition.CalculateAAComposition,
+            1,
+            "amino acid composition",
+            id="composition",
+        ),
+        pytest.param(
+            AAComposition.CalculateDipeptideComposition,
+            2,
+            "dipeptide composition",
+            id="dipeptide",
+        ),
+        pytest.param(CTD.CalculateC, 1, "CTD composition", id="ctd-composition"),
+        pytest.param(CTD.CalculateT, 2, "CTD transition", id="ctd-transition"),
+        pytest.param(
+            Autocorrelation.CalculateMoranAutoTotal,
+            2,
+            "Moran autocorrelation",
+            id="moran",
+        ),
+        pytest.param(
+            Autocorrelation.CalculateGearyAutoTotal,
+            2,
+            "Geary autocorrelation",
+            id="geary",
+        ),
+        pytest.param(
+            PseudoAAC.GetAAComposition,
+            1,
+            "amino acid composition",
+            id="pseudo-aac-composition",
+        ),
+        pytest.param(
+            QSO.GetAAComposition,
+            1,
+            "amino acid composition",
+            id="quasi-sequence-order-composition",
+        ),
     ],
 )
-def test_minimum_length_is_reported(calculate_descriptors, minimum):
+def test_minimum_length_is_reported(calculate_descriptors, minimum, descriptor):
     """A descriptor names the number of amino acids that it needs at least."""
-    with pytest.raises(ValueError, match=f"at least {minimum} amino acid"):
+    message = f"The {descriptor} needs a protein sequence of at least {minimum} amino"
+    with pytest.raises(ValueError, match=message):
         calculate_descriptors("A" * (minimum - 1))
     calculate_descriptors("AC"[:minimum])

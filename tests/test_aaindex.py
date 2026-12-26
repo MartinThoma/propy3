@@ -150,16 +150,18 @@ def test_all_fields_of_an_entry_are_parsed(tmp_path):
 
 
 @pytest.mark.parametrize(
-    ("last_value", "median"),
+    ("last_values", "median"),
     [
-        pytest.param("20.", 10.5, id="even-number-of-values"),
-        pytest.param("NA ", 10.0, id="odd-number-because-of-missing-value"),
-        pytest.param(" 0.", 9.5, id="zero-is-a-value"),
+        pytest.param("18.     19.     20.", 10.5, id="even-number-of-values"),
+        pytest.param("18.     19.     NA ", 10.0, id="one-missing-value"),
+        pytest.param("NA      NA      NA ", 9.0, id="three-missing-values"),
+        pytest.param("18.     19.      0.", 9.5, id="zero-is-a-value"),
     ],
 )
-def test_median_of_property(tmp_path, last_value, median):
+def test_median_of_property(tmp_path, last_values, median):
     """The median of a property ignores missing values, but not zeros."""
-    record = load_entry(tmp_path, PROPERTY_ENTRY.replace("20.", last_value))
+    entry = PROPERTY_ENTRY.replace("18.     19.     20.", last_values)
+    record = load_entry(tmp_path, entry)
     assert record.median() == median
 
 
@@ -171,6 +173,13 @@ def test_median_of_property(tmp_path, last_value, median):
         pytest.param(FULL_MATRIX_ENTRY.replace("8.", "0."), 1.5, id="zero-is-a-value"),
         pytest.param(
             FULL_MATRIX_ENTRY.replace("8.", "NA"), 2.0, id="missing-value-is-ignored"
+        ),
+        pytest.param(
+            FULL_MATRIX_ENTRY.replace("AR", "ARN").replace(
+                "    3.      8.", "    3.      4.\n    5."
+            ),
+            3.0,
+            id="five-values",
         ),
     ],
 )
@@ -209,6 +218,14 @@ def test_search_finds_entries(tmp_path, pattern, options, found):
     """Entries can be searched by description and title."""
     record = load_entry(tmp_path, PROPERTY_ENTRY)
     assert AAIndex.search(pattern, **options) == ([record] if found else [])
+
+
+def test_description_with_several_lines_is_shown_in_one_line(tmp_path):
+    """The text of an entry has no line breaks if its description has several lines."""
+    entry = PROPERTY_ENTRY.replace("Size of the", "Size of\nD the")
+    record = load_entry(tmp_path, entry)
+    assert record.desc == "Size of\nthe side chain\n"
+    assert str(record) == "Record(TEST000001: Size of the side chain)"
 
 
 def test_grep_prints_matching_entries(tmp_path, capsys):

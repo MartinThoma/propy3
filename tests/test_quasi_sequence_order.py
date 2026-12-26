@@ -16,6 +16,12 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor,
 # Boston, MA  02110-1301, USA.
+from typing import Any
+
+import pytest
+
+from propy import AALetter
+from propy import QuasiSequenceOrder as QSO
 from propy.QuasiSequenceOrder import GetSequenceOrderCouplingNumberTotal
 
 
@@ -57,3 +63,86 @@ APTEVRRYTGGHERQKRVPFVVQSQHLLAGILQQQKNLLAAVEAQQQMLKLTIWGVK"
     # print(len(QSO))
     # for i in QSO:
     #     print(i, QSO[i])
+
+
+# With a distance of 2 for each pair, the 5 residues have a coupling number of
+# 4 * 2**2 for lag 1 and 3 * 2**2 for lag 2. The denominator is 1 + 0.2 * (16 + 12).
+PROTEIN = "ACDEA"
+OPTIONS: dict[str, Any] = {
+    "maxlag": 2,
+    "distancematrix": {a + b: 2.0 for a in AALetter for b in AALetter},
+}
+FREQUENCIES = {"A": 0.4, "C": 0.2, "D": 0.2, "E": 0.2}
+COMPOSITION_PART = [round(FREQUENCIES.get(letter, 0) / 6.6, 6) for letter in AALetter]
+LAG_PART = [0.484848, 0.363636]
+
+
+@pytest.mark.parametrize(
+    ("function", "prefix"),
+    [
+        pytest.param(QSO.GetSequenceOrderCouplingNumberp, "tau", id="user-defined"),
+        pytest.param(QSO.GetSequenceOrderCouplingNumberSW, "tausw", id="sw"),
+        pytest.param(QSO.GetSequenceOrderCouplingNumberGrant, "taugrant", id="grant"),
+    ],
+)
+def test_coupling_number_is_sum_of_squared_distances(function, prefix):
+    """The coupling number for a lag is the sum of the squared distances."""
+    assert function(PROTEIN, **OPTIONS) == {f"{prefix}1": 16.0, f"{prefix}2": 12.0}
+
+
+@pytest.mark.parametrize(
+    ("functions", "prefix"),
+    [
+        pytest.param(
+            (QSO.GetQuasiSequenceOrder1, QSO.GetQuasiSequenceOrder2),
+            "QSO",
+            id="user-defined",
+        ),
+        pytest.param(
+            (QSO.GetQuasiSequenceOrder1SW, QSO.GetQuasiSequenceOrder2SW),
+            "QSOSW",
+            id="sw",
+        ),
+        pytest.param(
+            (QSO.GetQuasiSequenceOrder1Grant, QSO.GetQuasiSequenceOrder2Grant),
+            "QSOgrant",
+            id="grant",
+        ),
+    ],
+)
+def test_quasi_sequence_order_is_weighted_with_coupling_numbers(functions, prefix):
+    """
+    The composition and the coupling numbers are divided by their weighted sum.
+
+    The first 20 descriptors belong to the amino acids, the others to the lags.
+    """
+    calculate_composition_part, calculate_lag_part = functions
+    assert calculate_composition_part(PROTEIN, weight=0.2, **OPTIONS) == {
+        f"{prefix}{number}": value for number, value in enumerate(COMPOSITION_PART, 1)
+    }
+    assert calculate_lag_part(PROTEIN, weight=0.2, **OPTIONS) == {
+        f"{prefix}{number}": value for number, value in enumerate(LAG_PART, 21)
+    }
+
+
+def test_quasi_sequence_order_with_user_defined_distances():
+    """All descriptors for user-defined distances are returned together."""
+    result = QSO.GetQuasiSequenceOrderp(PROTEIN, weight=0.2, **OPTIONS)
+    assert list(result) == [f"QSO{number}" for number in range(1, 23)]
+    assert list(result.values()) == COMPOSITION_PART + LAG_PART
+
+
+def test_built_in_distances_use_the_given_lag_and_weight():
+    """The descriptors for the built-in distances depend on maxlag and weight."""
+    schneider: dict[str, Any] = {"maxlag": 2, "distancematrix": QSO._Distance1}
+    grantham: dict[str, Any] = {"maxlag": 2, "distancematrix": QSO._Distance2}
+    assert QSO.GetSequenceOrderCouplingNumberTotal(PROTEIN, maxlag=2) == (
+        QSO.GetSequenceOrderCouplingNumberSW(PROTEIN, **schneider)
+        | QSO.GetSequenceOrderCouplingNumberGrant(PROTEIN, **grantham)
+    )
+    assert QSO.GetQuasiSequenceOrder(PROTEIN, maxlag=2, weight=0.2) == (
+        QSO.GetQuasiSequenceOrder1SW(PROTEIN, weight=0.2, **schneider)
+        | QSO.GetQuasiSequenceOrder2SW(PROTEIN, weight=0.2, **schneider)
+        | QSO.GetQuasiSequenceOrder1Grant(PROTEIN, weight=0.2, **grantham)
+        | QSO.GetQuasiSequenceOrder2Grant(PROTEIN, weight=0.2, **grantham)
+    )

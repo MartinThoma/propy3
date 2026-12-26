@@ -57,6 +57,13 @@ def test_uncounted_letter_causes_a_warning(method):
     assert {warning.filename for warning in record} == {__file__}
 
 
+def test_caller_without_module_name_gets_the_warning():
+    """Code that runs without a module name, for example with exec, is warned as well."""
+    namespace = {"protein": GetProDes("AXC")}
+    with pytest.warns(UserWarning, match="'X' at position 2"):
+        exec("protein.GetAAComp()", namespace)
+
+
 @pytest.mark.parametrize("method", [*FAILING_METHODS, *WARNING_METHODS, "GetALL"])
 def test_standard_amino_acids_cause_no_warning(method):
     """A sequence of standard amino acids is processed without a warning."""
