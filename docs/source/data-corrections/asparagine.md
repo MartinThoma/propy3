@@ -57,7 +57,7 @@ Type I PseAAC was computed with `lamda=10` and `weight=0.05` for 400 reviewed
 human and 400 reviewed *E. coli* UniProt sequences of 100 to 800 residues,
 before and after the correction:
 
-| Properties passed | median change, λ features | Pearson *r*, old vs. new |
+| Properties passed | median change, lambda features | Pearson *r*, old vs. new |
 |---|---|---|
 | `pI` alone | 5 to 6 % (p95: 15 %) | 0.88 |
 | `pK1` alone | 1.2 % | 0.99 |
@@ -75,7 +75,7 @@ before the correction are not reproducible.
 residue, rather than through a squared difference, the error is qualitative
 rather than small: with 10.76, asparagine was the *most* basic of the 20
 residues, tied with arginine; with 5.41 it ranks 17th, slightly below neutral.
-Its standardized value moves from +2.26 to −0.38. Any model that read asparagine
+Its standardized value moves from +2.26 to -0.38. Any model that read asparagine
 as a strongly basic residue was using a chemically wrong input, although whether
 that mattered depends on the model.
 
