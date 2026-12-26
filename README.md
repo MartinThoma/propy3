@@ -98,6 +98,7 @@ The project uses [uv](https://docs.astral.sh/uv/):
 uv sync                          # create .venv with all dev dependencies
 uv run pytest                    # run the tests
 uv run pytest -m "not network"   # skip tests that need internet access
+make test                        # run the tests and require 100% coverage, like CI
 make lint                        # ruff + mypy
 uv run pre-commit install        # optional: run the checks on each commit
 ```

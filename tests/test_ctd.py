@@ -16,7 +16,7 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor,
 # Boston, MA  02110-1301, USA.
-from propy.CTD import CalculateCTD
+from propy.CTD import CalculateCTD, CalculateDistribution
 
 
 def test_main():
@@ -39,3 +39,18 @@ def test_main():
     # print len(CalculateT(protein))
     # print len(CalculateD(protein))
     print(CalculateCTD(protein))
+
+
+def test_distribution_of_absent_class_is_zero():
+    """The distribution is 0 for a class that does not occur in the protein."""
+    classes = {"1": "A", "2": "C", "3": "D"}
+    result = CalculateDistribution("AAAAC", classes, "p")
+    percentiles = ("001", "025", "050", "075", "100")
+    assert [result[f"pD1{percentile}"] for percentile in percentiles] == [
+        20.0,
+        20.0,
+        40.0,
+        60.0,
+        80.0,
+    ]
+    assert [result[f"pD3{percentile}"] for percentile in percentiles] == [0] * 5

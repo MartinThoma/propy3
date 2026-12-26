@@ -79,14 +79,6 @@ addopts = [
 markers = ["network: test needs internet access (deselect with '-m \"not network\"')"]
 doctest_encoding = "utf-8"
 
-[tool.coverage.report]
-exclude_also = [
-    "def __repr__",
-    "def __str__",
-    "raise NotImplementedError",
-    "if __name__ == .__main__.:",
-]
-
 [tool.mypy]
 files = ["propy", "tests"]
 check_untyped_defs = true

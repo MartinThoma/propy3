@@ -1,5 +1,7 @@
 """Tests for descriptors that are based on user-defined properties."""
 
+from functools import partial
+
 import pytest
 
 from propy import Autocorrelation, PseudoAAC, QuasiSequenceOrder
@@ -28,6 +30,41 @@ PROTEIN = "ADGCGVGEGTGQGPMCNCMCMKWVYADEDAADLESDSFADEDASLESDSFPWSNQRVFCSFADEDAS"
         ),
         pytest.param(GetProDes(PROTEIN).GetSOCNp, "distancematrix", id="GetSOCNp"),
         pytest.param(GetProDes(PROTEIN).GetQSOp, "distancematrix", id="GetQSOp"),
+        pytest.param(
+            partial(PseudoAAC.GetPseudoAAC, PROTEIN),
+            "at least one property",
+            id="GetPseudoAAC",
+        ),
+        pytest.param(
+            partial(PseudoAAC.GetPseudoAAC1, PROTEIN),
+            "at least one property",
+            id="GetPseudoAAC1",
+        ),
+        pytest.param(
+            partial(PseudoAAC.GetPseudoAAC2, PROTEIN),
+            "at least one property",
+            id="GetPseudoAAC2",
+        ),
+        pytest.param(
+            partial(QuasiSequenceOrder.GetSequenceOrderCouplingNumberp, PROTEIN),
+            "distancematrix",
+            id="GetSequenceOrderCouplingNumberp",
+        ),
+        pytest.param(
+            partial(QuasiSequenceOrder.GetQuasiSequenceOrder1, PROTEIN),
+            "distancematrix",
+            id="GetQuasiSequenceOrder1",
+        ),
+        pytest.param(
+            partial(QuasiSequenceOrder.GetQuasiSequenceOrder2, PROTEIN),
+            "distancematrix",
+            id="GetQuasiSequenceOrder2",
+        ),
+        pytest.param(
+            partial(QuasiSequenceOrder.GetQuasiSequenceOrderp, PROTEIN),
+            "distancematrix",
+            id="GetQuasiSequenceOrderp",
+        ),
     ],
 )
 def test_missing_user_defined_property_is_reported(function, message):

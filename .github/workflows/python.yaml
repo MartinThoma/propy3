@@ -24,8 +24,8 @@ jobs:
         uses: astral-sh/setup-uv@v10.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Test with pytest
-        run: uv run --group test pytest
+      - name: Test with pytest and require full line and branch coverage
+        run: uv run --group test pytest --cov-report=term-missing --cov-fail-under=100
 
   lint:
     runs-on: ubuntu-latest

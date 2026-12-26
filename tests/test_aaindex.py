@@ -17,19 +17,228 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor,
 # Boston, MA  02110-1301, USA.
 
+from pathlib import Path
+
+import pytest
+
+from propy import AAIndex, AALetter
 from propy.AAIndex import GetAAIndex1, GetAAIndex23
 
+HEADER = (
+    "I    A/L     R/K     N/M     D/F     C/P     Q/S     E/T     G/W     H/Y     I/V"
+)
 
-def test_main():
-    # init(path='.')
-    # grep('volume')
-    # x = get('KRIW790103')
-    # print(x)
-    # print(x.get('W'))
-    temp1 = GetAAIndex1("KRIW790103", path=None)
-    assert len(temp1) == 20
+PROPERTY_ENTRY = f"""H TEST000001
+D Size of the side chain
+R PMID:1
+A Doe, J.
+T A study of volume
+J Journal 1, 1-2 (2000)
+* A comment
+C OTHER00001    0.900
+{HEADER}
+    1.      2.      3.      4.      5.      6.      7.      8.      9.     10.
+   11.     12.     13.     14.     15.     16.     17.     18.     19.     20.
+//
+"""
 
-    temp2 = GetAAIndex23("TANS760101", path=None)
-    assert len(temp2) == 400
-    temp2 = GetAAIndex23("GRAR740104", path=None)
-    assert len(temp2) == 400
+TRIANGULAR_MATRIX_ENTRY = """H TEST000002
+D Distances
+T Pairs
+M rows = AR, cols = AR
+    1.
+    2.      4.
+//
+"""
+
+FULL_MATRIX_ENTRY = """H TEST000003
+D Contacts
+T Pairs
+M rows = AR, cols = AR
+    1.      2.
+    3.      8.
+//
+"""
+
+
+@pytest.fixture(autouse=True)
+def _empty_index(monkeypatch):
+    """Isolate the tests from entries that other tests have loaded."""
+    monkeypatch.setattr(AAIndex, "_aaindex", {})
+
+
+def load_entry(directory: Path, content: str, record_type=AAIndex.Record):
+    """Load an index file with a single entry and return its record."""
+    path = directory / "entries"
+    path.write_text(content, encoding="utf-8")
+    AAIndex.init_from_file(str(path), record_type)
+    (record,) = AAIndex._aaindex.values()
+    return record
+
+
+def test_bundled_property_covers_all_amino_acids():
+    """A bundled aaindex1 entry has a value for each amino acid."""
+    values = GetAAIndex1("KRIW790103", path=None)
+    assert list(values) == AALetter
+    assert values["A"] == 27.5
+    assert values["W"] == 145.5
+
+
+@pytest.mark.parametrize("name", ["TANS760101", "GRAR740104"])
+def test_bundled_matrix_covers_all_pairs(name):
+    """A bundled matrix has a value for each pair of amino acids in any order."""
+    values = GetAAIndex23(name, path=None)
+    assert len(values) == 400
+    assert None not in values.values()
+    assert values["AR"] == values["RA"]
+
+
+def test_get_loads_bundled_entries_on_first_use():
+    """An entry can be requested without initializing the index first."""
+    assert AAIndex.get("KRIW790103").key == "KRIW790103"
+
+
+@pytest.mark.parametrize(
+    ("index", "loaded"),
+    [
+        pytest.param("1", {"KRIW790103"}, id="properties"),
+        pytest.param("2", {"GRAR740104"}, id="mutation-matrices"),
+        pytest.param("3", {"TANS760101"}, id="contact-potentials"),
+        pytest.param("", set(), id="nothing"),
+    ],
+)
+def test_init_loads_selected_files_only(index, loaded):
+    """Only the selected aaindex files are loaded."""
+    AAIndex.init(index=index)
+    names = {"KRIW790103", "GRAR740104", "TANS760101"}
+    assert names & set(AAIndex._aaindex) == loaded
+
+
+def test_missing_file_is_downloaded(tmp_path, monkeypatch):
+    """A missing aaindex file is downloaded into the given directory."""
+    urls = []
+
+    def write_entry(url, filename):
+        urls.append(url)
+        Path(filename).write_text(PROPERTY_ENTRY, encoding="utf-8")
+        return filename, None
+
+    monkeypatch.setattr(AAIndex, "urlretrieve", write_entry)
+
+    AAIndex.init(path=str(tmp_path), index="1")
+    AAIndex.init(path=str(tmp_path), index="1")
+
+    assert urls == ["https://www.genome.jp/ftp/db/community/aaindex/aaindex1"]
+    assert (tmp_path / "aaindex1").exists()
+    assert AAIndex.get("TEST000001")["R"] == 2.0
+
+
+def test_all_fields_of_an_entry_are_parsed(tmp_path):
+    """The description, publication, correlations and values of an entry are read."""
+    record = load_entry(tmp_path, PROPERTY_ENTRY)
+    assert record.key == "TEST000001"
+    assert record.desc == "Size of the side chain\n"
+    assert record.ref == "PMID:1\n"
+    assert record.authors == "Doe, J.\n"
+    assert record.title == "A study of volume\n"
+    assert record.journal == "Journal 1, 1-2 (2000)\n"
+    assert record.comment == "A comment\n"
+    assert record.correlated == {"OTHER00001": 0.9}
+    assert record["A"] == 1.0
+    assert record["V"] == 20.0
+    assert str(record) == "Record(TEST000001: Size of the side chain)"
+
+
+@pytest.mark.parametrize(
+    ("last_value", "median"),
+    [
+        pytest.param("20.", 10.5, id="even-number-of-values"),
+        pytest.param("NA ", 10.0, id="odd-number-because-of-missing-value"),
+    ],
+)
+def test_median_of_property(tmp_path, last_value, median):
+    """The median of a property ignores missing values."""
+    record = load_entry(tmp_path, PROPERTY_ENTRY.replace("20.", last_value))
+    assert record.median() == median
+
+
+@pytest.mark.parametrize(
+    ("entry", "median"),
+    [
+        pytest.param(TRIANGULAR_MATRIX_ENTRY, 2.0, id="odd-number-of-values"),
+        pytest.param(FULL_MATRIX_ENTRY, 2.5, id="even-number-of-values"),
+    ],
+)
+def test_median_of_matrix(tmp_path, entry, median):
+    """The median of a matrix considers the values of all rows."""
+    record = load_entry(tmp_path, entry, AAIndex.MatrixRecord)
+    assert record.median() == median
+
+
+def test_triangular_matrix_is_symmetric(tmp_path):
+    """A pair that a triangular matrix does not contain is looked up in reverse."""
+    record = load_entry(tmp_path, TRIANGULAR_MATRIX_ENTRY, AAIndex.MatrixRecord)
+    assert record["RA"] == 2.0
+    assert record["AR"] == 2.0
+
+
+def test_default_is_returned_for_unknown_pair(tmp_path):
+    """A pair that is not part of a matrix gives the default value."""
+    record = load_entry(tmp_path, TRIANGULAR_MATRIX_ENTRY, AAIndex.MatrixRecord)
+    assert record.get("A", "W") is None
+    assert record.get("A", "W", d=0.0) == 0.0
+
+
+@pytest.mark.parametrize(
+    ("pattern", "options", "found"),
+    [
+        pytest.param("SIDE CHAIN", {}, True, id="description-any-case"),
+        pytest.param("Volume", {}, True, id="title-any-case"),
+        pytest.param("volume", {"searchtitle": False}, False, id="title-excluded"),
+        pytest.param("SIDE CHAIN", {"casesensitive": True}, False, id="case-differs"),
+        pytest.param("side chain", {"casesensitive": True}, True, id="case-matches"),
+        pytest.param("charge", {}, False, id="no-match"),
+    ],
+)
+def test_search_finds_entries(tmp_path, pattern, options, found):
+    """Entries can be searched by description and title."""
+    record = load_entry(tmp_path, PROPERTY_ENTRY)
+    assert AAIndex.search(pattern, **options) == ([record] if found else [])
+
+
+def test_grep_prints_matching_entries(tmp_path, capsys):
+    """The matching entries are printed with their key and description."""
+    load_entry(tmp_path, PROPERTY_ENTRY)
+    AAIndex.grep("volume")
+    assert capsys.readouterr().out == "Record(TEST000001: Size of the side chain)\n"
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        pytest.param(HEADER.replace("R/K", "K/R"), id="order"),
+        pytest.param(HEADER.replace("R/K", "R//K"), id="separator"),
+    ],
+)
+def test_unexpected_amino_acid_order_is_reported(tmp_path, capsys, header):
+    """A warning names the entry whose columns are not in the expected order."""
+    load_entry(tmp_path, PROPERTY_ENTRY.replace(HEADER, header))
+    assert (
+        capsys.readouterr().out == "Warning: wrong amino acid sequence for TEST000001\n"
+    )
+
+
+@pytest.mark.parametrize(
+    ("quiet", "output"),
+    [
+        pytest.param(True, "", id="quiet"),
+        pytest.param(False, 'Warning: line starts with "X "\n', id="verbose"),
+    ],
+)
+def test_unknown_line_type_is_reported_on_request(tmp_path, capsys, quiet, output):
+    """A line of an unknown type is skipped, with a warning unless it is quiet."""
+    path = tmp_path / "entries"
+    path.write_text("X unknown\n" + PROPERTY_ENTRY, encoding="utf-8")
+    AAIndex._parse(str(path), AAIndex.Record, quiet=quiet)
+    assert capsys.readouterr().out == output
+    assert AAIndex.get("TEST000001")["A"] == 1.0

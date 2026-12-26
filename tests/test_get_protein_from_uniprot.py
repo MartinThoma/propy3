@@ -16,32 +16,46 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor,
 # Boston, MA  02110-1301, USA.
-import os
-from tempfile import mkstemp
 
+from io import BytesIO
+
+import pytest
+
+from propy import GetProteinFromUniprot
 from propy.GetProteinFromUniprot import GetProteinSequence, GetProteinSequenceFromTxt
 
+ENTRIES = {
+    "P00001": b">sp|P00001|FIRST First protein\nACDEF\nGHIKL\n",
+    "P00002": b">sp|P00002|SECOND Second protein\nMNPQR\n",
+}
 
-def test_main():
-    _, result_filepath = mkstemp(suffix="result.txt", prefix="propy3")
-    _, target_filepath = mkstemp(suffix="target.txt", prefix="propy3")
-    with open(result_filepath, "wb") as savefile, open(target_filepath) as localfile:
-        for index, i in enumerate(localfile):
-            itrim = i.strip()
-            if itrim == "":
-                continue
-            temp = GetProteinSequence(itrim)
-            print("--------------------------------------------------------")
-            print(f"The {index + 1} protein sequence has been downloaded!")
-            print(temp)
-            savefile.write((temp + "\n").encode("utf8"))
-            print("--------------------------------------------------------")
 
-    flag = GetProteinSequenceFromTxt(
-        "/home/orient/ProPy/", target_filepath, result_filepath
-    )
-    print(flag)
+@pytest.fixture
+def _local_uniprot(monkeypatch):
+    """Answer requests to UniProt with local entries."""
 
-    # Cleanup
-    os.remove(result_filepath)
-    os.remove(target_filepath)
+    def open_entry(url):
+        prefix, suffix = "https://rest.uniprot.org/uniprotkb/", ".fasta"
+        assert url.startswith(prefix)
+        assert url.endswith(suffix)
+        return BytesIO(ENTRIES[url[len(prefix) : -len(suffix)]])
+
+    monkeypatch.setattr(GetProteinFromUniprot, "urlopen", open_entry)
+
+
+@pytest.mark.usefixtures("_local_uniprot")
+def test_sequence_lines_are_joined():
+    """The sequence of a UniProt entry is returned without header and line breaks."""
+    assert GetProteinSequence("P00001") == "ACDEFGHIKL"
+
+
+@pytest.mark.usefixtures("_local_uniprot")
+def test_sequences_of_id_file_are_saved(tmp_path, capsys):
+    """The sequences for a file with IDs are saved with one sequence per line."""
+    (tmp_path / "ids.txt").write_text("P00001\n\n  P00002  \n")
+
+    result = GetProteinSequenceFromTxt(str(tmp_path), "ids.txt", "sequences.txt")
+
+    assert result == 0
+    assert (tmp_path / "sequences.txt").read_text() == "ACDEFGHIKL\nMNPQR\n"
+    assert "ACDEFGHIKL" in capsys.readouterr().out

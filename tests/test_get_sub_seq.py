@@ -25,3 +25,11 @@ def test_main():
     print(subseq)
     print(len(subseq))
     # print(len(subseq[0]))
+
+
+def test_unknown_central_amino_acid_falls_back_to_second_residue():
+    """The second residue of the protein is used if ToAA is not an amino acid."""
+    protein = "ACDEFCGHI"
+    result = GetSubSequence(protein, ToAA="X", window=1)
+    assert result == ["ACD", "FCG"]
+    assert result == GetSubSequence(protein, ToAA="C", window=1)

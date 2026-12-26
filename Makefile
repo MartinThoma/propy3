@@ -6,7 +6,7 @@ maint:
 	uv run pre-commit run --all-files
 
 test:
-	uv run pytest
+	uv run pytest --cov-fail-under=100
 
 lint:
 	uv run ruff format --check
