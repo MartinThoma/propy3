@@ -18,6 +18,7 @@
   `ProteinCheck("")` returns 0.
 * DOC: State the license (GPL-2.0-only) in the README. Remove the sentence that
   commercial users must contact the author, because it contradicted the license.
+* DOC: Add an example that turns a FASTA file into a table of descriptors.
 
 ## 2.1.0
 
