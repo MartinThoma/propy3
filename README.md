@@ -65,6 +65,15 @@ The protein descriptors calculated by propy
 9. PAAC: pseudo amino acid composition descriptors (depend on the choice of lamda, the default is 50)
 10. APAAC: amphiphilic pseudo amino acid composition descriptors(depend on the choice of lamda, the default is 50)
 
+## Data corrections
+
+The property tables shipped with propy were transcribed from the literature. When
+one of them turns out to be wrong, descriptors computed from it change and older
+results can no longer be reproduced. Such corrections are listed in
+[Data corrections](https://propy3.readthedocs.io/en/latest/DataCorrections.html),
+together with the measured effect on the descriptors and how to check whether
+your own results are affected.
+
 ## Install
 ### Pip
 ```bash

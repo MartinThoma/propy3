@@ -11,6 +11,7 @@ Welcome to propy3's documentation!
    :caption: User Guide
 
    UserGuide
+   DataCorrections
 
 .. toctree::
    :maxdepth: 2

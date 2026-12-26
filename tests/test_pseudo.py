@@ -16,7 +16,63 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor,
 # Boston, MA  02110-1301, USA.
-from propy.PseudoAAC import GetPseudoAAC, _hydrophilicity, _Hydrophobicity
+import pytest
+
+from propy.AAIndex import GetAAIndex1
+from propy.PseudoAAC import (
+    GetPseudoAAC,
+    _hydrophilicity,
+    _Hydrophobicity,
+    _pI,
+    _pK1,
+    _pK2,
+)
+
+
+@pytest.mark.parametrize(
+    "residue",
+    [
+        pytest.param("A", id="alanine"),
+        pytest.param("F", id="phenylalanine"),
+        pytest.param("G", id="glycine"),
+        pytest.param("I", id="isoleucine"),
+        pytest.param("L", id="leucine"),
+        pytest.param("M", id="methionine"),
+        pytest.param("N", id="asparagine"),
+        pytest.param("P", id="proline"),
+        pytest.param("Q", id="glutamine"),
+        pytest.param("S", id="serine"),
+        pytest.param("T", id="threonine"),
+        pytest.param("V", id="valine"),
+        pytest.param("W", id="tryptophan"),
+    ],
+)
+def test_isoelectric_point_of_neutral_residue(residue):
+    """
+    The pI of a residue without an ionisable side chain is the mean of pK1 and pK2.
+
+    The tables are rounded and come from more than one source, hence the
+    tolerance of 0.1.
+    """
+    assert _pI[residue] == pytest.approx((_pK1[residue] + _pK2[residue]) / 2, abs=0.1)
+
+
+@pytest.mark.parametrize(
+    ("table", "aaindex_id"),
+    [
+        pytest.param(_pK1, "FASG760105", id="pK1"),
+        pytest.param(_pK2, "FASG760104", id="pK2"),
+        pytest.param(_pI, "ZIMJ680104", id="pI"),
+    ],
+)
+def test_asparagine_matches_aaindex(table, aaindex_id):
+    """
+    The pK1, pK2 and pI values of asparagine agree with AAindex.
+
+    The PseAAC server, from which the tables were taken, lists the values of
+    arginine for asparagine (issue #37).
+    """
+    assert table["N"] == GetAAIndex1(aaindex_id, path=None)["N"]
 
 
 def test_main():

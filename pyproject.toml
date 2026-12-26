@@ -50,6 +50,7 @@ lint = [
     "ruff",
 ]
 docs = [
+    "myst-parser",
     "sphinx",
     "sphinx-rtd-theme",
 ]

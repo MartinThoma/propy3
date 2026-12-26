@@ -1,3 +1,14 @@
+## Unreleased
+
+* BUG: Fix the pK1, pK2 and pI values of asparagine, which were those of
+  arginine (#37). The values came from the PseAAC server, which has the same
+  error; `PyBioMed` and `graphein` publish it as well. The default descriptors
+  are not affected, but pseudo amino acid compositions computed with `_pK1`,
+  `_pK2` or `_pI` as `AAP` change and no longer match the PseAAC server. See
+  [Data corrections](https://propy3.readthedocs.io/en/latest/DataCorrections.html)
+  for the measured effect and how to check whether your results are affected.
+* MAINT: Documentation pages can be written in Markdown (`myst-parser`).
+
 ## 2.0.1
 
 * MAINT: Publish releases to PyPI from GitHub Actions via Trusted Publishing.
