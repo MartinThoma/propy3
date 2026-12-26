@@ -16,6 +16,8 @@
   `GetALL()`, this is the case if `lamda` (default: 10) is not smaller than the
   number of residues. `GetProDes("")` raises a `ValueError` as well, and
   `ProteinCheck("")` returns 0.
+* DOC: State the license (GPL-2.0-only) in the README. Remove the sentence that
+  commercial users must contact the author, because it contradicted the license.
 
 ## 2.1.0
 

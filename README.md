@@ -33,9 +33,7 @@ The propy package has the following significant features:
 
 1. It is written by the pure python language. It only needs the support of some
    built-in modules in the python software.
-2. For academic users, it is free of charge. They can freely use and distribute
-   it. For commercial purpose, they must contact the author.
-3. It can calculate a large number of protein descriptors including: amino acid
+2. It can calculate a large number of protein descriptors including: amino acid
    composition descriptors, dipeptide composition descriptors, tri-peptide
    composition descriptors, Normalized Moreau-Broto autocorrelation
    descriptors, Moran autocorrelation descriptors, Geary autocorrelation
@@ -43,11 +41,11 @@ The propy package has the following significant features:
    sequence order coupling numbers, quasi-sequence order descriptors, pseudo
    amino acid composition descriptors, amphiphilic pseudo amino acid
    composition descriptors.
-4. The users could specify the needed properties of 20 amino acids to calculate
+3. The users could specify the needed properties of 20 amino acids to calculate
    the corresponding protein descriptors.
-5. The package includes the module which could directly download the protein
+4. The package includes the module which could directly download the protein
    sequence form uniprot website by uniprot id.
-6. The package includes the module which could automatrically download the
+5. The package includes the module which could automatrically download the
    property from the AAindex database. Thus, the user could calcualte thousands
    of protein features.
 
@@ -125,3 +123,9 @@ paac = DesObject.GetPAAC(lamda=10, weight=0.05)
 for i in paac:
     print(i, paac[i])
 ```
+
+## License
+
+propy3 is free software, licensed under the
+[GNU General Public License, version 2](https://github.com/MartinThoma/propy3/blob/main/LICENSE)
+(`GPL-2.0-only`).
