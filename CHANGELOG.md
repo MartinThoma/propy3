@@ -1,3 +1,9 @@
+## Unreleased
+
+* PI: Compute the pseudo amino acid composition descriptors much faster. The
+  property tables are no longer normalized again for every pair of residues. The
+  results do not change.
+
 ## 2.1.0
 
 Changed results of default descriptors:

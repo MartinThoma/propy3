@@ -121,11 +121,45 @@ def NormalizeEachAAP(AAP):
             "The property (AAP) must contain a value for each of the 20 amino acids, "
             f"but got {len(AAP)} values."
         )
-    result = {}
-    for i, j in list(AAP.items()):
-        result[i] = (j - _mean(list(AAP.values()))) / _std(list(AAP.values()), ddof=0)
+    values = list(AAP.values())
+    mean = _mean(values)
+    std = _std(values, ddof=0)
+    return {amino_acid: (value - mean) / std for amino_acid, value in AAP.items()}
 
-    return result
+
+def _normalize_properties(AAP) -> list[dict[str, float]]:
+    """
+    Normalize each of the given properties.
+
+    This is slow compared to looking up a pair of residues, so do it once per
+    correlation factor instead of once per pair.
+    """
+    if not AAP:
+        raise ValueError(
+            "AAP must contain at least one property, for example "
+            "AAP=[_Hydrophobicity, _hydrophilicity]."
+        )
+    return [NormalizeEachAAP(prop) for prop in AAP]
+
+
+def _calculate_correlation(
+    Ri: str, Rj: str, normalized: list[dict[str, float]]
+) -> float:
+    """Compute the type I correlation of two residues from normalized properties."""
+    theta = 0.0
+    for prop in normalized:
+        theta = theta + math.pow(prop[Ri] - prop[Rj], 2)
+    return round(theta / len(normalized), 3)
+
+
+def _calculate_correlations_for_apaac(
+    Ri: str, Rj: str, normalized: list[dict[str, float]]
+) -> tuple[float, float]:
+    """Compute the type II correlations of two residues from normalized properties."""
+    hydrophobicity, hydrophilicity = normalized
+    theta1 = round(hydrophobicity[Ri] * hydrophobicity[Rj], 3)
+    theta2 = round(hydrophilicity[Ri] * hydrophilicity[Rj], 3)
+    return theta1, theta2
 
 
 # Type I descriptors###########################################################
@@ -149,14 +183,7 @@ def _GetCorrelationFunction(
     --------
     >>> result = _GetCorrelationFunction(Ri="S", Rj="D")
     """
-    Hydrophobicity = NormalizeEachAAP(AAP[0])
-    hydrophilicity = NormalizeEachAAP(AAP[1])
-    residuemass = NormalizeEachAAP(AAP[2])
-    theta1 = math.pow(Hydrophobicity[Ri] - Hydrophobicity[Rj], 2)
-    theta2 = math.pow(hydrophilicity[Ri] - hydrophilicity[Rj], 2)
-    theta3 = math.pow(residuemass[Ri] - residuemass[Rj], 2)
-    theta = round((theta1 + theta2 + theta3) / 3.0, 3)
-    return theta
+    return _calculate_correlation(Ri, Rj, _normalize_properties(AAP))
 
 
 def _GetSequenceOrderCorrelationFactor(ProteinSequence: str, k: int = 1) -> float:
@@ -182,14 +209,9 @@ def _GetSequenceOrderCorrelationFactor(ProteinSequence: str, k: int = 1) -> floa
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = _GetSequenceOrderCorrelationFactor(protein)
     """
-    LengthSequence = len(ProteinSequence)
-    res = []
-    for i in range(LengthSequence - k):
-        AA1 = ProteinSequence[i]
-        AA2 = ProteinSequence[i + k]
-        res.append(_GetCorrelationFunction(AA1, AA2))
-    result = round(sum(res) / (LengthSequence - k), 3)
-    return result
+    return GetSequenceOrderCorrelationFactor(
+        ProteinSequence, k, AAP=(_Hydrophobicity, _hydrophilicity, _residuemass)
+    )
 
 
 def GetAAComposition(ProteinSequence: str) -> dict[Any, Any]:
@@ -326,12 +348,7 @@ def _GetCorrelationFunctionForAPAAC(
     --------
     >>> result = _GetCorrelationFunctionForAPAAC(Ri="S", Rj="D")
     """
-    Hydrophobicity = NormalizeEachAAP(AAP[0])
-    hydrophilicity = NormalizeEachAAP(AAP[1])
-    theta1 = round(Hydrophobicity[Ri] * Hydrophobicity[Rj], 3)
-    theta2 = round(hydrophilicity[Ri] * hydrophilicity[Rj], 3)
-
-    return theta1, theta2
+    return _calculate_correlations_for_apaac(Ri, Rj, _normalize_properties(AAP))
 
 
 def GetSequenceOrderCorrelationFactorForAPAAC(ProteinSequence, k=1):
@@ -357,13 +374,14 @@ def GetSequenceOrderCorrelationFactorForAPAAC(ProteinSequence, k=1):
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = GetSequenceOrderCorrelationFactorForAPAAC(protein)
     """
+    normalized = _normalize_properties((_Hydrophobicity, _hydrophilicity))
     LengthSequence = len(ProteinSequence)
     resHydrophobicity = []
     reshydrophilicity = []
     for i in range(LengthSequence - k):
         AA1 = ProteinSequence[i]
         AA2 = ProteinSequence[i + k]
-        temp = _GetCorrelationFunctionForAPAAC(AA1, AA2)
+        temp = _calculate_correlations_for_apaac(AA1, AA2, normalized)
         resHydrophobicity.append(temp[0])
         reshydrophilicity.append(temp[1])
     result = []
@@ -483,18 +501,7 @@ def GetCorrelationFunction(Ri="S", Rj="D", AAP=None):
     >>> GetCorrelationFunction(Ri="S", Rj="D", AAP=[_Hydrophobicity])
     0.546
     """
-    if not AAP:
-        raise ValueError(
-            "AAP must contain at least one property, for example "
-            "AAP=[_Hydrophobicity, _hydrophilicity]."
-        )
-    NumAAP = len(AAP)
-    theta = 0.0
-    for i in range(NumAAP):
-        temp = NormalizeEachAAP(AAP[i])
-        theta = theta + math.pow(temp[Ri] - temp[Rj], 2)
-    result = round(theta / NumAAP, 3)
-    return result
+    return _calculate_correlation(Ri, Rj, _normalize_properties(AAP))
 
 
 def GetSequenceOrderCorrelationFactor(ProteinSequence, k: int = 1, AAP=None):
@@ -521,14 +528,13 @@ def GetSequenceOrderCorrelationFactor(ProteinSequence, k: int = 1, AAP=None):
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = GetSequenceOrderCorrelationFactor(protein, AAP=[_Hydrophobicity])
     """
-    if AAP is None:
-        AAP = []
+    normalized = _normalize_properties(AAP)
     LengthSequence = len(ProteinSequence)
     res = []
     for i in range(LengthSequence - k):
         AA1 = ProteinSequence[i]
         AA2 = ProteinSequence[i + k]
-        res.append(GetCorrelationFunction(AA1, AA2, AAP))
+        res.append(_calculate_correlation(AA1, AA2, normalized))
     result = round(sum(res) / (LengthSequence - k), 3)
     return result
 

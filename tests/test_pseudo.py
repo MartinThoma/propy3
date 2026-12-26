@@ -18,9 +18,12 @@
 # Boston, MA  02110-1301, USA.
 import pytest
 
+from propy import PseudoAAC
 from propy.AAIndex import GetAAIndex1
 from propy.PseudoAAC import (
+    GetAPseudoAAC,
     GetPseudoAAC,
+    _GetPseudoAAC,
     _hydrophilicity,
     _Hydrophobicity,
     _pI,
@@ -114,3 +117,40 @@ AELQNREKAREQRNWALADEIRGRLKRAGIEVTDTADGPQWSLLGGDTK"
 
     for i in PAAC:
         print(i, PAAC[i])
+
+
+@pytest.mark.parametrize(
+    "calculate_descriptors",
+    [
+        pytest.param(_GetPseudoAAC, id="type-1-default-properties"),
+        pytest.param(
+            lambda protein, lamda: GetPseudoAAC(protein, lamda, AAP=[_pI]),
+            id="type-1-given-properties",
+        ),
+        pytest.param(GetAPseudoAAC, id="type-2"),
+    ],
+)
+def test_normalization_count_is_independent_of_length(
+    calculate_descriptors, monkeypatch
+):
+    """
+    Longer proteins need no additional normalization of the property tables.
+
+    Normalizing the tables for every pair of residues made up most of the runtime.
+    """
+    calls = []
+    normalize = PseudoAAC.NormalizeEachAAP
+
+    def count_normalization(AAP):
+        calls.append(1)
+        return normalize(AAP)
+
+    monkeypatch.setattr(PseudoAAC, "NormalizeEachAAP", count_normalization)
+
+    calculate_descriptors("ACDEFGHIKL", lamda=5)
+    calls_short = len(calls)
+    calls.clear()
+    calculate_descriptors("ACDEFGHIKL" * 10, lamda=5)
+
+    assert calls_short > 0
+    assert len(calls) == calls_short
