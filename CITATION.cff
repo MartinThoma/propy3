@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: >-
+  If you use propy3, please cite this software with the version you used, because
+  results can differ between versions, and the article about the original propy.
+title: propy3
+abstract: Compute protein descriptors
+type: software
+authors:
+  - given-names: Martin
+    family-names: Thoma
+  - given-names: Julian
+    family-names: Hahnfeld
+version: 2.1.0
+date-released: "2026-12-26"
+license: GPL-2.0-only
+repository-code: https://github.com/MartinThoma/propy3
+url: https://propy3.readthedocs.io
+references:
+  - type: article
+    title: "propy: a tool to generate various modes of Chou's PseAAC"
+    authors:
+      - given-names: Dong-Sheng
+        family-names: Cao
+      - given-names: Qing-Song
+        family-names: Xu
+      - given-names: Yi-Zeng
+        family-names: Liang
+    journal: Bioinformatics
+    year: 2013
+    volume: 29
+    issue: 7
+    start: 960
+    end: 962
+    doi: 10.1093/bioinformatics/btt072

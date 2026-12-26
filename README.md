@@ -67,12 +67,19 @@ The protein descriptors calculated by propy
 
 ## Data corrections
 
-The property tables shipped with propy were transcribed from the literature. When
-one of them turns out to be wrong, descriptors computed from it change and older
-results can no longer be reproduced. Such corrections are listed in
+The property tables and formulas in propy were taken from the literature. When one
+of them turns out to be wrong, the descriptors change and older results can no
+longer be reproduced. Such corrections are listed in
 [Data corrections](https://propy3.readthedocs.io/en/latest/DataCorrections.html),
 together with the measured effect on the descriptors and how to check whether
 your own results are affected.
+
+## Citation
+
+If you use propy3 in a publication, please name the version, because results can
+differ between versions (see [Data corrections](#data-corrections)). GitHub offers
+the citation under "Cite this repository"; it is stored in
+[`CITATION.cff`](https://github.com/MartinThoma/propy3/blob/main/CITATION.cff).
 
 ## Install
 ### Pip

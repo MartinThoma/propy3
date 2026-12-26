@@ -1,4 +1,4 @@
-## Unreleased
+## 2.1.0
 
 Changed results of default descriptors:
 
@@ -28,8 +28,9 @@ Other changes:
   (#29).
 * BUG: `GetAAIndex23` raises a `ValueError` for an aaindex1 entry instead of an
   `AssertionError` without a message.
-* DOC: Fix the examples in the docstrings (#2, #29). They now run as part of the
-  test suite.
+* DOC: Fix the examples in the docstrings (#2, #3, #4, #29). They now run as
+  part of the test suite.
+* DOC: Add `CITATION.cff`, so that a specific version of propy3 can be cited.
 * MAINT: Documentation pages can be written in Markdown (`myst-parser`).
 
 ## 2.0.1
