@@ -1,4 +1,4 @@
-## Unreleased
+## 2.3.0
 
 Changed results of default descriptors:
 

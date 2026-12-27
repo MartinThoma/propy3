@@ -10,8 +10,8 @@ authors:
     family-names: Thoma
   - given-names: Julian
     family-names: Hahnfeld
-version: 2.2.0
-date-released: "2026-12-26"
+version: 2.3.0
+date-released: "2026-12-27"
 license: GPL-2.0-only
 repository-code: https://github.com/MartinThoma/propy3
 url: https://propy3.readthedocs.io
