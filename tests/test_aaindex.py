@@ -232,6 +232,46 @@ def test_triangular_matrix_is_symmetric(tmp_path: Path) -> None:
     assert record["AR"] == 2.0
 
 
+def test_default_is_returned_for_unknown_amino_acid(tmp_path: Path) -> None:
+    """A letter that is not part of a property gives the default value."""
+    record = load_entry(tmp_path, PROPERTY_ENTRY)
+    assert record.get("X") is None
+    assert record.get("X", d=0.5) == 0.5
+
+
+def test_fields_with_several_lines_are_complete(tmp_path: Path) -> None:
+    """All lines of a field are kept, no matter if they repeat the field letter."""
+    entry = """H TEST000004
+D Size of
+  the side chain
+R PMID:1
+R PMID:2
+A Doe, J. and
+  Roe, R.
+T A study
+  of volume
+J Journal 1,
+  1-2 (2000)
+* A comment
+* Another comment
+C OTHER00001    0.900  OTHER00002   -0.800
+  OTHER00003    0.700
+//
+"""
+    record = load_entry(tmp_path, entry)
+    assert record.desc == "Size of\nthe side chain\n"
+    assert record.ref == "PMID:1\nPMID:2\n"
+    assert record.authors == "Doe, J. and\nRoe, R.\n"
+    assert record.title == "A study\nof volume\n"
+    assert record.journal == "Journal 1,\n1-2 (2000)\n"
+    assert record.comment == "A comment\nAnother comment\n"
+    assert record.correlated == {
+        "OTHER00001": 0.9,
+        "OTHER00002": -0.8,
+        "OTHER00003": 0.7,
+    }
+
+
 def test_default_is_returned_for_unknown_pair(tmp_path: Path) -> None:
     """A pair that is not part of a matrix gives the default value."""
     record = load_entry(tmp_path, TRIANGULAR_MATRIX_ENTRY, AAIndex.MatrixRecord)

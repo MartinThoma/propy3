@@ -48,6 +48,40 @@ def test_unknown_letter_is_reported_with_position(
         getattr(GetProDes(protein), method)()
 
 
+@pytest.mark.parametrize(
+    ("protein", "message"),
+    [
+        pytest.param(
+            "AXC",
+            "The protein sequence contains 'X' at position 2, which is not one of the "
+            "20 standard amino acids ARNDCEQGHILKMFPSTWYV.",
+            id="one-letter",
+        ),
+        pytest.param(
+            "AXX",
+            "The protein sequence contains 'X' at position 2, which is not one of the "
+            "20 standard amino acids ARNDCEQGHILKMFPSTWYV. In total, 2 positions have "
+            "such a letter.",
+            id="two-letters",
+        ),
+        pytest.param(
+            "AcC",
+            "The protein sequence contains 'c' at position 2, which is not one of the "
+            "20 standard amino acids ARNDCEQGHILKMFPSTWYV. Amino acids have to be "
+            "uppercase: use ProteinSequence.upper().",
+            id="lowercase",
+        ),
+    ],
+)
+def test_unknown_letter_is_explained(protein: str, message: str) -> None:
+    """The error for an unknown letter says what is wrong and how to fix it."""
+    with pytest.raises(ValueError, match="position 2") as error:
+        Autocorrelation.CalculateEachMoranAuto(
+            protein, Autocorrelation._Steric, "Steric"
+        )
+    assert str(error.value) == message
+
+
 @pytest.mark.parametrize("method", WARNING_METHODS)
 def test_uncounted_letter_causes_a_warning(method: str) -> None:
     """

@@ -143,5 +143,9 @@ def test_pseudo_aac_without_correlation_needs_no_property() -> None:
 
 def test_aaindex1_entry_is_rejected_as_matrix() -> None:
     """Requesting an aaindex1 entry as a pair matrix names the wrong entry."""
-    with pytest.raises(ValueError, match="KRIW790103"):
+    with pytest.raises(ValueError, match="KRIW790103") as error:
         GetAAIndex23("KRIW790103", path=None)
+    assert str(error.value) == (
+        "KRIW790103 is an aaindex1 entry with one value per amino acid, not a matrix "
+        "with one value per pair of amino acids."
+    )

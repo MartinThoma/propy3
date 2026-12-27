@@ -63,8 +63,11 @@ def test_autocorrelation_of_uniform_protein_is_rejected(
 
 def test_empty_sequence_is_rejected() -> None:
     """An empty sequence is reported when the descriptor object is created."""
-    with pytest.raises(ValueError, match="sequence is empty"):
+    message = "^GetProDes needs a protein sequence, but the given sequence is empty.$"
+    with pytest.raises(ValueError, match=message):
         GetProDes("")
+    with pytest.raises(ValueError, match=message):
+        GetProDes()
 
 
 def test_empty_sequence_is_not_a_valid_protein() -> None:
@@ -125,9 +128,13 @@ def test_minimum_length_is_reported(
     calculate_descriptors: Callable[..., Any], minimum: int, descriptor: str
 ) -> None:
     """A descriptor names the number of amino acids that it needs at least."""
-    message = f"The {descriptor} needs a protein sequence of at least {minimum} amino"
-    with pytest.raises(ValueError, match=message):
+    amino_acids = "amino acid" if minimum == 1 else "amino acids"
+    with pytest.raises(ValueError, match="needs a protein sequence") as error:
         calculate_descriptors("A" * (minimum - 1))
+    assert str(error.value) == (
+        f"The {descriptor} needs a protein sequence of at least {minimum} "
+        f"{amino_acids}, but got {minimum - 1}."
+    )
     calculate_descriptors("AC"[:minimum])
 
 
