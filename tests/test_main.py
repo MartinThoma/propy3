@@ -23,12 +23,12 @@ from propy.GetProteinFromUniprot import GetProteinSequence as gps
 
 
 @pytest.mark.network
-def test_docs():
+def test_docs() -> None:
     uniprotid = "P48039"
     gps(uniprotid)  # Check the return value!
 
 
-def test_marina():
+def test_marina() -> None:
     from propy import CTD
     from propy import AAComposition as AAC
     from propy.PyPro import GetProDes
@@ -49,7 +49,7 @@ def test_marina():
 
 
 @pytest.mark.network
-def test_p48039():
+def test_p48039() -> None:
     proteinsequence = gps("P48039")  # download the protein sequence by uniprot id
     DesObject = PyPro.GetProDes(proteinsequence)  # construct a GetProDes object
     print(DesObject.GetCTD())  # calculate 147 CTD descriptors

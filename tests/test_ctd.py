@@ -24,7 +24,7 @@ from propy.CTD import CalculateCTD, CalculateDistribution
 PROTEIN = "ADGCGVGEGTGQGPMCNCMCMKWVYADEDAADLESDSFADEDASLESDSFPWSNQRVFCSFADEDAS"
 
 
-def test_main():
+def test_main() -> None:
     # import scipy,string
 
     # result=scipy.zeros((268,147))
@@ -46,7 +46,7 @@ def test_main():
     print(CalculateCTD(protein))
 
 
-def test_distribution_of_absent_class_is_zero():
+def test_distribution_of_absent_class_is_zero() -> None:
     """The distribution is 0 for a class that does not occur in the protein."""
     classes = {"1": "A", "2": "C", "3": "D"}
     result = CalculateDistribution("AAAAC", classes, "p")
@@ -71,7 +71,7 @@ def test_distribution_of_absent_class_is_zero():
         pytest.param("CAAAAAAAAC", [2, 3, 5, 7, 9], id="8-residues"),
     ],
 )
-def test_distribution_positions_of_class(protein, positions):
+def test_distribution_positions_of_class(protein: str, positions: list[int]) -> None:
     """
     The distribution gives the positions of the first, 25, 50, 75 and 100 % of a class.
 
@@ -85,7 +85,7 @@ def test_distribution_positions_of_class(protein, positions):
     ]
 
 
-def test_composition_and_transition_of_classes():
+def test_composition_and_transition_of_classes() -> None:
     """
     The composition and transition are the frequencies of classes and class changes.
 
@@ -128,14 +128,16 @@ def test_composition_and_transition_of_classes():
         ),
     ],
 )
-def test_ctd_of_single_property(kind, suffixes, name, classes):
+def test_ctd_of_single_property(
+    kind: str, suffixes: list[str], name: str, classes: dict[str, str]
+) -> None:
     """The function for a built-in property uses the classes and name of that property."""
     result = getattr(CTD, f"Calculate{kind}{name.lstrip('_')}")(PROTEIN)
     assert list(result) == [f"{name}{suffix}" for suffix in suffixes]
     assert result == getattr(CTD, f"Calculate{kind}")(PROTEIN, classes, name)
 
 
-def test_ctd_has_all_descriptors():
+def test_ctd_has_all_descriptors() -> None:
     """The CTD descriptors contain each kind of descriptor for each built-in property."""
     expected = {}
     for kind in ("Composition", "Transition", "Distribution"):

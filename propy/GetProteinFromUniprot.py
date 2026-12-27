@@ -60,7 +60,7 @@ def GetProteinSequence(ProteinID: str) -> str:
     return protein_sequence
 
 
-def GetProteinSequenceFromTxt(path: str, openfile: str, savefile: str):
+def GetProteinSequenceFromTxt(path: str, openfile: str, savefile: str) -> int:
     """
     Get the protein sequence from the uniprot website by the file containing ID.
 

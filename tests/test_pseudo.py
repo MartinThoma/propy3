@@ -16,6 +16,9 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor,
 # Boston, MA  02110-1301, USA.
+from collections.abc import Callable
+from typing import Any
+
 import pytest
 
 from propy import PseudoAAC
@@ -50,7 +53,7 @@ from propy.PseudoAAC import (
         pytest.param("W", id="tryptophan"),
     ],
 )
-def test_isoelectric_point_of_neutral_residue(residue):
+def test_isoelectric_point_of_neutral_residue(residue: str) -> None:
     """
     The pI of a residue without an ionisable side chain is the mean of pK1 and pK2.
 
@@ -68,7 +71,7 @@ def test_isoelectric_point_of_neutral_residue(residue):
         pytest.param(_pI, "ZIMJ680104", id="pI"),
     ],
 )
-def test_asparagine_matches_aaindex(table, aaindex_id):
+def test_asparagine_matches_aaindex(table: dict[str, float], aaindex_id: str) -> None:
     """
     The pK1, pK2 and pI values of asparagine agree with AAindex.
 
@@ -78,7 +81,7 @@ def test_asparagine_matches_aaindex(table, aaindex_id):
     assert table["N"] == GetAAIndex1(aaindex_id, path=None)["N"]
 
 
-def test_main():
+def test_main() -> None:
     protein = "MTDRARLRLHDTAAGVVRDFVPLRPGHVSIYLCGATVQGLPHIGHVRSGVAFDILRRWLL\
 ARGYDVAFIRNVTDIEDKILAKAAAAGRPWWEWAATHERAFTAAYDALDVLPPSAEPRAT\
 GHITQMIEMIERLIQAGHAYTGGGDVYFDVLSYPEYGQLSGHKIDDVHQGEGVAAGKRDQ\
@@ -131,8 +134,8 @@ AELQNREKAREQRNWALADEIRGRLKRAGIEVTDTADGPQWSLLGGDTK"
     ],
 )
 def test_normalization_count_is_independent_of_length(
-    calculate_descriptors, monkeypatch
-):
+    calculate_descriptors: Callable[..., Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Longer proteins need no additional normalization of the property tables.
 
@@ -141,7 +144,7 @@ def test_normalization_count_is_independent_of_length(
     calls = []
     normalize = PseudoAAC.NormalizeEachAAP
 
-    def count_normalization(AAP):
+    def count_normalization(AAP: dict[str, float]) -> dict[str, float]:
         calls.append(1)
         return normalize(AAP)
 
@@ -156,7 +159,7 @@ def test_normalization_count_is_independent_of_length(
     assert len(calls) == calls_short
 
 
-def test_amphiphilic_correlation_of_two_residues():
+def test_amphiphilic_correlation_of_two_residues() -> None:
     """The type II correlations are the products of the normalized properties."""
     hydrophobicity = {"A": 0.5, "C": 1.2345}
     hydrophilicity = {"A": 2.0, "C": -0.3333}
@@ -169,7 +172,7 @@ def test_amphiphilic_correlation_of_two_residues():
 @pytest.mark.parametrize(
     "lag", [pytest.param(1, id="neighbours"), pytest.param(2, id="lag-2")]
 )
-def test_amphiphilic_correlation_factor_is_mean_of_products(lag):
+def test_amphiphilic_correlation_factor_is_mean_of_products(lag: int) -> None:
     """The type II correlation factors are means over the pairs with a distance of k."""
     protein = "ACDWKR"
     result = PseudoAAC.GetSequenceOrderCorrelationFactorForAPAAC(protein, k=lag)
@@ -193,7 +196,9 @@ def test_amphiphilic_correlation_factor_is_mean_of_products(lag):
         ),
     ],
 )
-def test_pseudo_aac_descriptors_sum_to_100_percent(calculate_descriptors, names):
+def test_pseudo_aac_descriptors_sum_to_100_percent(
+    calculate_descriptors: Callable[..., Any], names: list[str]
+) -> None:
     """The composition and the correlation factors together are 100 %."""
     result = calculate_descriptors("ACDEFGHIKLMNPQRSTVWY", lamda=5, weight=0.2)
     assert list(result) == names
@@ -201,7 +206,7 @@ def test_pseudo_aac_descriptors_sum_to_100_percent(calculate_descriptors, names)
     assert list(result.values()) == [round(value, 3) for value in result.values()]
 
 
-def test_correlation_factor_is_mean_of_squared_differences():
+def test_correlation_factor_is_mean_of_squared_differences() -> None:
     """
     The type I correlation factor is the mean squared difference over all pairs.
 

@@ -24,6 +24,7 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Typing :: Typed",
 ]
 requires-python = ">=3.10"
 dependencies = []
@@ -59,7 +60,7 @@ docs = [
 include = ["propy*"]
 
 [tool.setuptools.package-data]
-propy = ["data/*", "aaindex/*"]
+propy = ["data/*", "aaindex/*", "py.typed"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"
@@ -81,10 +82,7 @@ doctest_encoding = "utf-8"
 
 [tool.mypy]
 files = ["propy", "tests"]
-check_untyped_defs = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-warn_unused_configs = true
+strict = true
 
 [tool.ruff]
 target-version = "py310"

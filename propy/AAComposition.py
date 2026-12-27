@@ -34,7 +34,6 @@ References
 """
 
 from collections import Counter
-from typing import Any
 
 from propy import AALetter
 from propy.ProCheck import _check_minimum_length, _warn_about_unknown_letters
@@ -180,7 +179,7 @@ def CalculateAADipeptideComposition(ProteinSequence: str) -> dict[str, float]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateAADipeptideComposition(protein)
     """
-    result: dict[Any, Any] = {}
+    result: dict[str, float] = {}
     result.update(CalculateAAComposition(ProteinSequence))
     result.update(CalculateDipeptideComposition(ProteinSequence))
     result.update(GetSpectrumDict(ProteinSequence))

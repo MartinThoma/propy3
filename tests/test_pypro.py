@@ -16,6 +16,9 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor,
 # Boston, MA  02110-1301, USA.
+from collections.abc import Callable
+from typing import Any
+
 import pytest
 
 from propy import Autocorrelation, PseudoAAC, QuasiSequenceOrder
@@ -23,7 +26,7 @@ from propy.GetSubSeq import GetSubSequence
 from propy.PyPro import GetProDes
 
 
-def test_main():
+def test_main() -> None:
     from propy.Autocorrelation import _Steric
     from propy.PseudoAAC import _hydrophilicity, _Hydrophobicity
 
@@ -125,14 +128,16 @@ STERIC = {"AAP": Autocorrelation._Steric, "AAPName": "Steric"}
         ),
     ],
 )
-def test_options_are_passed_to_the_calculation(method, function, options):
+def test_options_are_passed_to_the_calculation(
+    method: str, function: Callable[..., Any], options: dict[str, Any]
+) -> None:
     """The options of a GetProDes method are used for the calculation."""
     result = getattr(GetProDes(PROTEIN), method)(**options)
     assert result
     assert result == function(PROTEIN, **options)
 
 
-def test_get_all_combines_all_descriptors_with_the_given_options():
+def test_get_all_combines_all_descriptors_with_the_given_options() -> None:
     """GetALL returns the descriptors of the other methods, except the tripeptides."""
     protein = GetProDes(PROTEIN)
     result = protein.GetALL(

@@ -18,6 +18,8 @@
 # Boston, MA  02110-1301, USA.
 
 from io import BytesIO
+from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -31,10 +33,10 @@ ENTRIES = {
 
 
 @pytest.fixture
-def _local_uniprot(monkeypatch):
+def _local_uniprot(monkeypatch: pytest.MonkeyPatch) -> None:
     """Answer requests to UniProt with local entries."""
 
-    def open_entry(url):
+    def open_entry(url: str) -> Any:
         prefix, suffix = "https://rest.uniprot.org/uniprotkb/", ".fasta"
         assert url.startswith(prefix)
         assert url.endswith(suffix)
@@ -44,13 +46,15 @@ def _local_uniprot(monkeypatch):
 
 
 @pytest.mark.usefixtures("_local_uniprot")
-def test_sequence_lines_are_joined():
+def test_sequence_lines_are_joined() -> None:
     """The sequence of a UniProt entry is returned without header and line breaks."""
     assert GetProteinSequence("P00001") == "ACDEFGHIKL"
 
 
 @pytest.mark.usefixtures("_local_uniprot")
-def test_sequences_of_id_file_are_saved(tmp_path, capsys):
+def test_sequences_of_id_file_are_saved(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """The sequences for a file with IDs are saved with one sequence per line."""
     (tmp_path / "ids.txt").write_text("P00001\n\n  P00002  \n")
 

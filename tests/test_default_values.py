@@ -1,6 +1,8 @@
 """Tests for the documented default values of optional parameters."""
 
+from collections.abc import Callable
 from functools import partial
+from typing import Any
 
 import pytest
 
@@ -235,6 +237,8 @@ DISTANCES = {first + second: 0.1 for first in AALetter for second in AALetter}
         ),
     ],
 )
-def test_documented_default_values_are_used(function, defaults):
+def test_documented_default_values_are_used(
+    function: Callable[..., Any], defaults: dict[str, Any]
+) -> None:
     """Leaving out optional parameters gives the result for the documented defaults."""
     assert function() == function(**defaults)

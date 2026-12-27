@@ -22,7 +22,7 @@ import pytest
 
 
 @pytest.mark.network
-def test_original():
+def test_original() -> None:
     import propy.AAComposition as AAC
     import propy.Autocorrelation as AC
     import propy.CTD as CTD
@@ -57,8 +57,10 @@ def test_original():
         ProteinSequence, [AC._ResidueASA], ["ResidueASA"]
     )
     print(moran_auto)
-    temp = AC.CalculateGearyAuto(ProteinSequence, [AC._ResidueASA], ["ResidueASA"])
-    print(temp)
+    geary_auto = AC.CalculateGearyAuto(
+        ProteinSequence, [AC._ResidueASA], ["ResidueASA"]
+    )
+    print(geary_auto)
     temp = AC.CalculateAutoTotal(ProteinSequence)
 
     print("testing the CTD module")

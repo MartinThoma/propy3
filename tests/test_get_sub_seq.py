@@ -21,7 +21,7 @@ import pytest
 from propy.GetSubSeq import GetSubSequence
 
 
-def test_main():
+def test_main() -> None:
     protein = "ADGCGVGEGTGQGPMCNCMCMKWVYADEDAADLESDSFADEDASLESDSFPWSNQRVFCSFADEDAS"
     subseq = GetSubSequence(protein, ToAA="D", window=10)
     print(subseq)
@@ -29,7 +29,7 @@ def test_main():
     # print(len(subseq[0]))
 
 
-def test_unknown_central_amino_acid_falls_back_to_second_residue():
+def test_unknown_central_amino_acid_falls_back_to_second_residue() -> None:
     """The second residue of the protein is used if ToAA is not an amino acid."""
     protein = "ACDEFCGHI"
     result = GetSubSequence(protein, ToAA="X", window=1)
@@ -45,6 +45,8 @@ def test_unknown_central_amino_acid_falls_back_to_second_residue():
         pytest.param(2, [], id="exceeds-both-ends"),
     ],
 )
-def test_only_complete_sub_sequences_are_returned(window, expected):
+def test_only_complete_sub_sequences_are_returned(
+    window: int, expected: list[str]
+) -> None:
     """A sub-sequence that would exceed the start or end of the protein is left out."""
     assert GetSubSequence("ASACSD", ToAA="S", window=window) == expected

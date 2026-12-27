@@ -23,6 +23,7 @@ from the aaindex database.
 
 import logging
 import os
+from collections.abc import Callable
 from importlib.resources import files
 from typing import Any, cast
 from urllib.request import urlretrieve
@@ -32,23 +33,20 @@ from propy import AALetter
 logger = logging.getLogger(__name__)
 
 
-_aaindex: dict[Any, Any] = {}
-
-
 class Record:
     """Amino acid index (AAindex) Record."""
 
     aakeys = "ARNDCQEGHILKMFPSTWYV"
 
-    def __init__(self):
-        self.key = None
+    def __init__(self) -> None:
+        self.key: str | None = None
         self.desc = ""
         self.ref = ""
         self.authors = ""
         self.title = ""
         self.journal = ""
-        self.correlated = {}
-        self.index = {}
+        self.correlated: dict[str, float] = {}
+        self.index: dict[str, float | None] = {}
         self.comment = ""
 
     def extend(self, row: list[float | None]) -> None:
@@ -58,7 +56,9 @@ class Record:
             self.index[self.aakeys[i]] = x
             i += 1
 
-    def get(self, aai, aaj=None, d=None):
+    def get(
+        self, aai: str, aaj: str | None = None, d: float | None = None
+    ) -> float | None:
         if aaj is not None:
             raise ValueError(
                 f"{self.key} is an aaindex1 entry with one value per amino acid, not a "
@@ -66,39 +66,44 @@ class Record:
             )
         return self.index.get(aai, d)
 
-    def __getitem__(self, aai):
+    def __getitem__(self, aai: str) -> float | None:
         return self.get(aai)
 
-    def median(self):
+    def median(self) -> float:
         x = sorted(value for value in self.index.values() if value is not None)
         half = len(x) // 2
         if len(x) % 2 == 1:
             return x[half]
         return (x[half - 1] + x[half]) / 2.0
 
-    def __str__(self):
+    def __str__(self) -> str:
         desc = self.desc.replace("\n", " ").strip()
         return f"{self.__class__.__name__}({self.key}: {desc})"
+
+
+_aaindex: dict[str | None, Record] = {}
 
 
 class MatrixRecord(Record):
     """Matrix record for mutation matrices or pair-wise contact potentials."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         Record.__init__(self)
-        self.index: list[Any] = []  # type: ignore
-        self.rows = {}
-        self.cols = {}
+        self.index: list[list[float | None]] = []  # type: ignore[assignment]
+        self.rows: dict[str, int] = {}
+        self.cols: dict[str, int] = {}
 
-    def extend(self, row):
+    def extend(self, row: list[float | None]) -> None:
         self.index.append(row)
 
-    def _get(self, aai, aaj):
+    def _get(self, aai: str, aaj: str) -> float | None:
         i = self.rows[aai]
         j = self.cols[aaj]
         return self.index[i][j]
 
-    def get(self, aai, aaj, d=None):  # type: ignore[override]
+    def get(  # type: ignore[override]
+        self, aai: str, aaj: str, d: float | None = None
+    ) -> float | None:
         try:
             return self._get(aai, aaj)
         except Exception as e:
@@ -110,10 +115,10 @@ class MatrixRecord(Record):
             logger.debug(e)
             return d
 
-    def __getitem__(self, aaij):
+    def __getitem__(self, aaij: str) -> float | None:
         return self.get(aaij[0], aaij[1])
 
-    def median(self):
+    def median(self) -> float:
         x = []
         for y in self.index:
             x.extend([value for value in y if value is not None])
@@ -123,12 +128,14 @@ class MatrixRecord(Record):
         return sum(x[len(x) // 2 - 1 : len(x) // 2 + 1]) / 2.0
 
 
-def search(pattern, searchtitle=True, casesensitive=False):
+def search(
+    pattern: str, searchtitle: bool = True, casesensitive: bool = False
+) -> list[Record]:
     """
     Search for pattern in description and title (optional) of all records and
     return matched records as list. By default search case insensitive.
     """
-    whatcase = lambda i: i
+    whatcase: Callable[[str], str] = lambda i: i
     if not casesensitive:
         pattern = pattern.lower()
         whatcase = lambda i: i.lower()
@@ -143,7 +150,7 @@ def search(pattern, searchtitle=True, casesensitive=False):
     return matches
 
 
-def grep(pattern):
+def grep(pattern: str) -> None:
     """
     Search for pattern in title and description of all records (case
     insensitive) and print results on standard output.
@@ -152,20 +159,20 @@ def grep(pattern):
         print(record)
 
 
-def get(key: str):
+def get(key: str) -> Record:
     """Get record for key."""
     if len(_aaindex) == 0:
         init()
     return _aaindex[key]
 
 
-def _float_or_None(x) -> float | None:
+def _float_or_None(x: str) -> float | None:
     if x == "NA" or x == "-":
         return None
     return float(x)
 
 
-def init(path: str | None = None, index: str = "123"):
+def init(path: str | None = None, index: str = "123") -> None:
     """
     Read in the aaindex files. You need to run this (once) before you can
     access any records. If no path is given, the aaindex files bundled with
@@ -185,11 +192,11 @@ def init(path: str | None = None, index: str = "123"):
         _parse(os.path.join(path, "aaindex3"), MatrixRecord)
 
 
-def init_from_file(filename, type=Record):
+def init_from_file(filename: str, type: type[Record] = Record) -> None:
     _parse(filename, type)
 
 
-def _parse(filename: str, rec: type[Record], quiet: bool = True):
+def _parse(filename: str, rec: type[Record], quiet: bool = True) -> None:
     """
     Parse aaindex input file. `rec` must be `Record` for aaindex1 and
     `MarixRecord` for aaindex2 and aaindex3.
@@ -262,7 +269,7 @@ def _parse(filename: str, rec: type[Record], quiet: bool = True):
             lastkey = key
 
 
-def GetAAIndex1(name: str, path: str | None = ".") -> dict[str, float]:
+def GetAAIndex1(name: str, path: str | None = ".") -> dict[str, float | Any]:
     """
     Get the amino acid property values from aaindex1.
 
@@ -284,13 +291,13 @@ def GetAAIndex1(name: str, path: str | None = ".") -> dict[str, float]:
     init(path=path)
     name = str(name)
     temp = get(name.strip())
-    res = {}
+    res: dict[str, float | Any] = {}  # Any: a few entries have missing values (None)
     for i in AALetter:
         res[i] = temp.get(i)
     return res
 
 
-def GetAAIndex23(name: str, path: str | None = ".") -> dict[str, float]:
+def GetAAIndex23(name: str, path: str | None = ".") -> dict[str, float | Any]:
     """
     Get the amino acid property values from aaindex2 and aaindex3.
 
@@ -311,7 +318,7 @@ def GetAAIndex23(name: str, path: str | None = ".") -> dict[str, float]:
     init(path=path)
     name = str(name)
     temp = get(name.strip())
-    res = {}
+    res: dict[str, float | Any] = {}  # Any: a few entries have missing values (None)
     for i in AALetter:
         for j in AALetter:
             res[i + j] = temp.get(i, j)

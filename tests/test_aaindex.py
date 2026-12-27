@@ -17,7 +17,9 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor,
 # Boston, MA  02110-1301, USA.
 
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -63,12 +65,14 @@ M rows = AR, cols = AR
 
 
 @pytest.fixture(autouse=True)
-def _empty_index(monkeypatch):
+def _empty_index(monkeypatch: pytest.MonkeyPatch) -> None:
     """Isolate the tests from entries that other tests have loaded."""
     monkeypatch.setattr(AAIndex, "_aaindex", {})
 
 
-def load_entry(directory: Path, content: str, record_type=AAIndex.Record):
+def load_entry(
+    directory: Path, content: str, record_type: type[AAIndex.Record] = AAIndex.Record
+) -> AAIndex.Record:
     """Load an index file with a single entry and return its record."""
     path = directory / "entries"
     path.write_text(content, encoding="utf-8")
@@ -77,7 +81,7 @@ def load_entry(directory: Path, content: str, record_type=AAIndex.Record):
     return record
 
 
-def test_bundled_property_covers_all_amino_acids():
+def test_bundled_property_covers_all_amino_acids() -> None:
     """A bundled aaindex1 entry has a value for each amino acid."""
     values = GetAAIndex1("KRIW790103", path=None)
     assert list(values) == AALetter
@@ -86,7 +90,7 @@ def test_bundled_property_covers_all_amino_acids():
 
 
 @pytest.mark.parametrize("name", ["TANS760101", "GRAR740104"])
-def test_bundled_matrix_covers_all_pairs(name):
+def test_bundled_matrix_covers_all_pairs(name: str) -> None:
     """A bundled matrix has a value for each pair of amino acids in any order."""
     values = GetAAIndex23(name, path=None)
     assert len(values) == 400
@@ -94,7 +98,7 @@ def test_bundled_matrix_covers_all_pairs(name):
     assert values["AR"] == values["RA"]
 
 
-def test_get_loads_bundled_entries_on_first_use():
+def test_get_loads_bundled_entries_on_first_use() -> None:
     """An entry can be requested without initializing the index first."""
     assert AAIndex.get("KRIW790103").key == "KRIW790103"
 
@@ -108,18 +112,20 @@ def test_get_loads_bundled_entries_on_first_use():
         pytest.param("", set(), id="nothing"),
     ],
 )
-def test_init_loads_selected_files_only(index, loaded):
+def test_init_loads_selected_files_only(index: str, loaded: set[str]) -> None:
     """Only the selected aaindex files are loaded."""
     AAIndex.init(index=index)
     names = {"KRIW790103", "GRAR740104", "TANS760101"}
     assert names & set(AAIndex._aaindex) == loaded
 
 
-def test_missing_file_is_downloaded(tmp_path, monkeypatch):
+def test_missing_file_is_downloaded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """A missing aaindex file is downloaded into the given directory."""
     urls = []
 
-    def write_entry(url, filename):
+    def write_entry(url: str, filename: str) -> tuple[str, None]:
         urls.append(url)
         Path(filename).write_text(PROPERTY_ENTRY, encoding="utf-8")
         return filename, None
@@ -146,8 +152,12 @@ def test_missing_file_is_downloaded(tmp_path, monkeypatch):
     ],
 )
 def test_entries_are_read_from_the_given_directory(
-    tmp_path, monkeypatch, get_values, name, key
-):
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    get_values: Callable[..., Any],
+    name: str,
+    key: str,
+) -> None:
     """The aaindex files are read from the given path, by default the current one."""
     (tmp_path / "aaindex1").write_text(PROPERTY_ENTRY, encoding="utf-8")
     (tmp_path / "aaindex2").write_text(TRIANGULAR_MATRIX_ENTRY, encoding="utf-8")
@@ -159,7 +169,7 @@ def test_entries_are_read_from_the_given_directory(
     assert get_values(name)[key] == 2.0
 
 
-def test_all_fields_of_an_entry_are_parsed(tmp_path):
+def test_all_fields_of_an_entry_are_parsed(tmp_path: Path) -> None:
     """The description, publication, correlations and values of an entry are read."""
     record = load_entry(tmp_path, PROPERTY_ENTRY)
     assert record.key == "TEST000001"
@@ -184,7 +194,7 @@ def test_all_fields_of_an_entry_are_parsed(tmp_path):
         pytest.param("18.     19.      0.", 9.5, id="zero-is-a-value"),
     ],
 )
-def test_median_of_property(tmp_path, last_values, median):
+def test_median_of_property(tmp_path: Path, last_values: str, median: float) -> None:
     """The median of a property ignores missing values, but not zeros."""
     entry = PROPERTY_ENTRY.replace("18.     19.     20.", last_values)
     record = load_entry(tmp_path, entry)
@@ -209,20 +219,20 @@ def test_median_of_property(tmp_path, last_values, median):
         ),
     ],
 )
-def test_median_of_matrix(tmp_path, entry, median):
+def test_median_of_matrix(tmp_path: Path, entry: str, median: float) -> None:
     """The median of a matrix considers the values of all rows, including zeros."""
     record = load_entry(tmp_path, entry, AAIndex.MatrixRecord)
     assert record.median() == median
 
 
-def test_triangular_matrix_is_symmetric(tmp_path):
+def test_triangular_matrix_is_symmetric(tmp_path: Path) -> None:
     """A pair that a triangular matrix does not contain is looked up in reverse."""
     record = load_entry(tmp_path, TRIANGULAR_MATRIX_ENTRY, AAIndex.MatrixRecord)
     assert record["RA"] == 2.0
     assert record["AR"] == 2.0
 
 
-def test_default_is_returned_for_unknown_pair(tmp_path):
+def test_default_is_returned_for_unknown_pair(tmp_path: Path) -> None:
     """A pair that is not part of a matrix gives the default value."""
     record = load_entry(tmp_path, TRIANGULAR_MATRIX_ENTRY, AAIndex.MatrixRecord)
     assert record.get("A", "W") is None
@@ -240,13 +250,15 @@ def test_default_is_returned_for_unknown_pair(tmp_path):
         pytest.param("charge", {}, False, id="no-match"),
     ],
 )
-def test_search_finds_entries(tmp_path, pattern, options, found):
+def test_search_finds_entries(
+    tmp_path: Path, pattern: str, options: dict[str, Any], found: bool
+) -> None:
     """Entries can be searched by description and title."""
     record = load_entry(tmp_path, PROPERTY_ENTRY)
     assert AAIndex.search(pattern, **options) == ([record] if found else [])
 
 
-def test_description_with_several_lines_is_shown_in_one_line(tmp_path):
+def test_description_with_several_lines_is_shown_in_one_line(tmp_path: Path) -> None:
     """The text of an entry has no line breaks if its description has several lines."""
     entry = PROPERTY_ENTRY.replace("Size of the", "Size of\nD the")
     record = load_entry(tmp_path, entry)
@@ -254,7 +266,9 @@ def test_description_with_several_lines_is_shown_in_one_line(tmp_path):
     assert str(record) == "Record(TEST000001: Size of the side chain)"
 
 
-def test_grep_prints_matching_entries(tmp_path, capsys):
+def test_grep_prints_matching_entries(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """The matching entries are printed with their key and description."""
     load_entry(tmp_path, PROPERTY_ENTRY)
     AAIndex.grep("volume")
@@ -268,7 +282,9 @@ def test_grep_prints_matching_entries(tmp_path, capsys):
         pytest.param(HEADER.replace("R/K", "R//K"), id="separator"),
     ],
 )
-def test_unexpected_amino_acid_order_is_reported(tmp_path, capsys, header):
+def test_unexpected_amino_acid_order_is_reported(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], header: str
+) -> None:
     """A warning names the entry whose columns are not in the expected order."""
     load_entry(tmp_path, PROPERTY_ENTRY.replace(HEADER, header))
     assert (
@@ -283,7 +299,9 @@ def test_unexpected_amino_acid_order_is_reported(tmp_path, capsys, header):
         pytest.param(False, 'Warning: line starts with "X "\n', id="verbose"),
     ],
 )
-def test_unknown_line_type_is_reported_on_request(tmp_path, capsys, quiet, output):
+def test_unknown_line_type_is_reported_on_request(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], quiet: bool, output: str
+) -> None:
     """A line of an unknown type is skipped, with a warning unless it is quiet."""
     path = tmp_path / "entries"
     path.write_text("X unknown\n" + PROPERTY_ENTRY, encoding="utf-8")

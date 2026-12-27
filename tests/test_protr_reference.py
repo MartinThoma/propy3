@@ -6,7 +6,9 @@ arguments of protr, in
 https://cran.r-project.org/web/packages/protr/vignettes/protr.html
 """
 
+from collections.abc import Callable
 from functools import partial
+from typing import Any
 
 import pytest
 
@@ -55,7 +57,9 @@ P00750 = (
         ),
     ],
 )
-def test_autocorrelation_matches_protr(function, name, expected):
+def test_autocorrelation_matches_protr(
+    function: Callable[..., Any], name: str, expected: list[float]
+) -> None:
     """The autocorrelation descriptors agree with those of the R package protr."""
     result = function(P00750, _Hydrophobicity, "")
     actual = [result[f"{name}{lag}"] for lag in range(1, 6)]
@@ -195,7 +199,12 @@ def test_autocorrelation_matches_protr(function, name, expected):
         ),
     ],
 )
-def test_descriptors_match_protr(calculate_descriptors, scale, tolerance, expected):
+def test_descriptors_match_protr(
+    calculate_descriptors: Callable[..., Any],
+    scale: float,
+    tolerance: float,
+    expected: dict[str, float],
+) -> None:
     """
     The default descriptors agree with those of the R package protr.
 
@@ -221,7 +230,9 @@ def test_descriptors_match_protr(calculate_descriptors, scale, tolerance, expect
         pytest.param("QSOgrant20", 1.427248e-06, id="grantham-valine"),
     ],
 )
-def test_quasi_sequence_order_composition_matches_protr(name, expected):
+def test_quasi_sequence_order_composition_matches_protr(
+    name: str, expected: float
+) -> None:
     """
     The composition part of the quasi-sequence-order descriptors agrees with protr.
 

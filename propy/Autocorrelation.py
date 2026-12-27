@@ -39,7 +39,7 @@ References
 """
 
 import math
-from typing import Any
+from collections.abc import Mapping, Sequence
 
 from propy import _load_json
 from propy.ProCheck import _check_minimum_length, _explain_unknown_letters
@@ -92,12 +92,12 @@ _AAPropertyName = (
 )
 
 
-def _mean(listvalue):
+def _mean(listvalue: Sequence[float]) -> float:
     """The mean value of the list data."""
     return sum(listvalue) / len(listvalue)
 
 
-def _std(listvalue, ddof=1):
+def _std(listvalue: Sequence[float], ddof: int = 1) -> float:
     """The standard deviation of the list data."""
     mean = _mean(listvalue)
     temp = [math.pow(i - mean, 2) for i in listvalue]
@@ -105,18 +105,18 @@ def _std(listvalue, ddof=1):
     return res
 
 
-def NormalizeEachAAP(AAP: dict[Any, Any]) -> dict[Any, Any]:
+def NormalizeEachAAP(AAP: Mapping[str, float]) -> dict[str, float]:
     """
     Centralizes and standardizes all amino acid indices before the calculation
 
     Parameters
     ----------
-    AAP : Dict[Any, Any]
+    AAP : Mapping[str, float]
         contains the properties of 20 amino acids
 
     Returns
     -------
-    result : Dict
+    result : Dict[str, float]
         contains the normalized properties of 20 amino acids
     """
     if len(AAP) != 20:
@@ -124,7 +124,7 @@ def NormalizeEachAAP(AAP: dict[Any, Any]) -> dict[Any, Any]:
             "The property (AAP) must contain a value for each of the 20 amino acids, "
             f"but got {len(AAP)} values."
         )
-    result: dict[Any, Any] = {}
+    result: dict[str, float] = {}
     for i, j in list(AAP.items()):
         result[i] = (j - _mean(list(AAP.values()))) / _std(list(AAP.values()), ddof=0)
 
@@ -147,7 +147,7 @@ def _check_property_varies(values: list[float], descriptor: str, AAPName: str) -
 
 
 def CalculateEachNormalizedMoreauBrotoAuto(
-    ProteinSequence: str, AAP: dict[Any, Any], AAPName: str
+    ProteinSequence: str, AAP: Mapping[str, float], AAPName: str
 ) -> dict[str, float]:
     """
     Compute MoreauBrotoAuto descriptors for different properties based on AADs.
@@ -159,7 +159,7 @@ def CalculateEachNormalizedMoreauBrotoAuto(
     ----------
     ProteinSequence : str
         a pure protein sequence
-    AAP : Dict[Any, Any]
+    AAP : Mapping[str, float]
         contains the properties of 20 amino acids (e.g., _AvFlexibility).
     AAPName : str
         used for indicating the property (e.g., '_AvFlexibility').
@@ -181,7 +181,7 @@ def CalculateEachNormalizedMoreauBrotoAuto(
 
     result = {}
     for i in range(1, 31):
-        temp = 0
+        temp: float = 0
         with _explain_unknown_letters(ProteinSequence):
             for j in range(len(ProteinSequence) - i):
                 temp = (
@@ -194,8 +194,8 @@ def CalculateEachNormalizedMoreauBrotoAuto(
 
 
 def CalculateEachMoranAuto(
-    ProteinSequence: str, AAP: dict[Any, Any], AAPName: str
-) -> dict[Any, Any]:
+    ProteinSequence: str, AAP: Mapping[str, float], AAPName: str
+) -> dict[str, float]:
     """
     Compute MoranAuto descriptors for different properties based on AADs.
 
@@ -203,7 +203,7 @@ def CalculateEachMoranAuto(
     ----------
     ProteinSequence : str
         a pure protein sequence.
-    AAP : Dict[Any, Any]
+    AAP : Mapping[str, float]
         contains the properties of 20 amino acids (e.g., _AvFlexibility).
     AAPName : str
         used for indicating the property (e.g., '_AvFlexibility').
@@ -223,7 +223,7 @@ def CalculateEachMoranAuto(
     _check_minimum_length(ProteinSequence, 2, "Moran autocorrelation")
     AAPdic = NormalizeEachAAP(AAP)
 
-    cds = 0
+    cds: float = 0
     for char in AALetter:
         cds = cds + (ProteinSequence.count(char)) * (AAPdic[char])
     Pmean = cds / len(ProteinSequence)
@@ -238,7 +238,7 @@ def CalculateEachMoranAuto(
 
     result = {}
     for i in range(1, 31):
-        temp = 0
+        temp: float = 0
         for j in range(len(ProteinSequence) - i):
             temp = temp + (AAPdic[ProteinSequence[j]] - Pmean) * (
                 AAPdic[ProteinSequence[j + i]] - Pmean
@@ -251,8 +251,8 @@ def CalculateEachMoranAuto(
 
 
 def CalculateEachGearyAuto(
-    ProteinSequence, AAP: dict[Any, Any], AAPName
-) -> dict[Any, Any]:
+    ProteinSequence: str, AAP: Mapping[str, float], AAPName: str
+) -> dict[str, float]:
     """
     Compute GearyAuto descriptors for different properties based on AADs.
 
@@ -263,14 +263,14 @@ def CalculateEachGearyAuto(
     ----------
     ProteinSequence : str
         a pure protein sequence.
-    AAP : Dict[Any, Any]
+    AAP : Mapping[str, float]
         contains the properties of 20 amino acids (e.g., _AvFlexibility).
     AAPName : str
         used for indicating the property (e.g., '_AvFlexibility').
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains 30 Geary autocorrelation descriptors based on the given
         property.
 
@@ -286,14 +286,14 @@ def CalculateEachGearyAuto(
 
     cc = []
     with _explain_unknown_letters(ProteinSequence):
-        for i in ProteinSequence:
-            cc.append(AAPdic[i])
+        for char in ProteinSequence:
+            cc.append(AAPdic[char])
 
     _check_property_varies(cc, "Geary autocorrelation", AAPName)
     K = _std(cc) ** 2
     result = {}
     for i in range(1, 31):
-        temp = 0
+        temp: float = 0
         for j in range(len(ProteinSequence) - i):
             temp = (
                 temp
@@ -306,8 +306,10 @@ def CalculateEachGearyAuto(
 
 
 def CalculateNormalizedMoreauBrotoAuto(
-    ProteinSequence, AAProperty, AAPropertyName
-) -> dict[Any, Any]:
+    ProteinSequence: str,
+    AAProperty: Sequence[Mapping[str, float]],
+    AAPropertyName: Sequence[str],
+) -> dict[str, dict[str, float]]:
     """
     A method used for computing MoreauBrotoAuto for all properties.
 
@@ -341,7 +343,11 @@ def CalculateNormalizedMoreauBrotoAuto(
     return result
 
 
-def CalculateMoranAuto(ProteinSequence, AAProperty, AAPropertyName) -> dict[Any, Any]:
+def CalculateMoranAuto(
+    ProteinSequence: str,
+    AAProperty: Sequence[Mapping[str, float]],
+    AAPropertyName: Sequence[str],
+) -> dict[str, dict[str, float]]:
     """
     A method used for computing MoranAuto for all properties.
 
@@ -375,7 +381,11 @@ def CalculateMoranAuto(ProteinSequence, AAProperty, AAPropertyName) -> dict[Any,
     return result
 
 
-def CalculateGearyAuto(ProteinSequence, AAProperty, AAPropertyName) -> dict[Any, Any]:
+def CalculateGearyAuto(
+    ProteinSequence: str,
+    AAProperty: Sequence[Mapping[str, float]],
+    AAPropertyName: Sequence[str],
+) -> dict[str, dict[str, float]]:
     """
     A method used for computing GearyAuto for all properties.
 
@@ -411,7 +421,9 @@ def CalculateGearyAuto(ProteinSequence, AAProperty, AAPropertyName) -> dict[Any,
 
 
 # NormalizedMoreauBorto #######################################################
-def CalculateNormalizedMoreauBrotoAutoHydrophobicity(ProteinSequence) -> dict[Any, Any]:
+def CalculateNormalizedMoreauBrotoAutoHydrophobicity(
+    ProteinSequence: str,
+) -> dict[str, float]:
     """
     Calculte the NormalizedMoreauBorto Autocorrelation descriptors based on
     hydrophobicity.
@@ -440,7 +452,7 @@ def CalculateNormalizedMoreauBrotoAutoHydrophobicity(ProteinSequence) -> dict[An
 
 def CalculateNormalizedMoreauBrotoAutoAvFlexibility(
     ProteinSequence: str,
-) -> dict[Any, Any]:
+) -> dict[str, float]:
     """
     Calculte the NormalizedMoreauBorto Autocorrelation descriptors based on
     AvFlexibility.
@@ -469,7 +481,7 @@ def CalculateNormalizedMoreauBrotoAutoAvFlexibility(
 
 def CalculateNormalizedMoreauBrotoAutoPolarizability(
     ProteinSequence: str,
-) -> dict[Any, Any]:
+) -> dict[str, float]:
     """
     Calculte the NormalizedMoreauBorto Autocorrelation descriptors based on
     Polarizability.
@@ -498,7 +510,7 @@ def CalculateNormalizedMoreauBrotoAutoPolarizability(
 
 def CalculateNormalizedMoreauBrotoAutoFreeEnergy(
     ProteinSequence: str,
-) -> dict[Any, Any]:
+) -> dict[str, float]:
     """
     Calculte the NormalizedMoreauBorto Autocorrelation descriptors based on
     FreeEnergy.
@@ -527,7 +539,7 @@ def CalculateNormalizedMoreauBrotoAutoFreeEnergy(
 
 def CalculateNormalizedMoreauBrotoAutoResidueASA(
     ProteinSequence: str,
-) -> dict[Any, Any]:
+) -> dict[str, float]:
     """
     Calculte the NormalizedMoreauBorto Autocorrelation descriptors based on
     ResidueASA.
@@ -556,7 +568,7 @@ def CalculateNormalizedMoreauBrotoAutoResidueASA(
 
 def CalculateNormalizedMoreauBrotoAutoResidueVol(
     ProteinSequence: str,
-) -> dict[Any, Any]:
+) -> dict[str, float]:
     """
     Calculte the NormalizedMoreauBorto Autocorrelation descriptors based on
     ResidueVol.
@@ -583,7 +595,7 @@ def CalculateNormalizedMoreauBrotoAutoResidueVol(
     return result
 
 
-def CalculateNormalizedMoreauBrotoAutoSteric(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateNormalizedMoreauBrotoAutoSteric(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the NormalizedMoreauBorto Autocorrelation descriptors based on Steric.
 
@@ -609,7 +621,7 @@ def CalculateNormalizedMoreauBrotoAutoSteric(ProteinSequence: str) -> dict[Any, 
 
 def CalculateNormalizedMoreauBrotoAutoMutability(
     ProteinSequence: str,
-) -> dict[Any, Any]:
+) -> dict[str, float]:
     """
     Calculte the NormalizedMoreauBorto Autocorrelation descriptors based on Mutability.
 
@@ -636,7 +648,7 @@ def CalculateNormalizedMoreauBrotoAutoMutability(
 
 
 # MoranAuto ###################################################################
-def CalculateMoranAutoHydrophobicity(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateMoranAutoHydrophobicity(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the MoranAuto Autocorrelation descriptors based on hydrophobicity.
 
@@ -660,7 +672,7 @@ def CalculateMoranAutoHydrophobicity(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateMoranAutoAvFlexibility(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateMoranAutoAvFlexibility(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the MoranAuto Autocorrelation descriptors based on AvFlexibility.
 
@@ -684,7 +696,7 @@ def CalculateMoranAutoAvFlexibility(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateMoranAutoPolarizability(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateMoranAutoPolarizability(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the MoranAuto Autocorrelation descriptors based on Polarizability.
 
@@ -708,7 +720,7 @@ def CalculateMoranAutoPolarizability(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateMoranAutoFreeEnergy(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateMoranAutoFreeEnergy(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the MoranAuto Autocorrelation descriptors based on FreeEnergy.
 
@@ -731,7 +743,7 @@ def CalculateMoranAutoFreeEnergy(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateMoranAutoResidueASA(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateMoranAutoResidueASA(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the MoranAuto Autocorrelation descriptors based on ResidueASA.
 
@@ -754,7 +766,7 @@ def CalculateMoranAutoResidueASA(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateMoranAutoResidueVol(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateMoranAutoResidueVol(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the MoranAuto Autocorrelation descriptors based on ResidueVol.
 
@@ -777,7 +789,7 @@ def CalculateMoranAutoResidueVol(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateMoranAutoSteric(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateMoranAutoSteric(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the MoranAuto Autocorrelation descriptors based on AutoSteric.
 
@@ -800,7 +812,7 @@ def CalculateMoranAutoSteric(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateMoranAutoMutability(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateMoranAutoMutability(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the MoranAuto Autocorrelation descriptors based on Mutability.
 
@@ -824,7 +836,7 @@ def CalculateMoranAutoMutability(ProteinSequence: str) -> dict[Any, Any]:
 
 
 # GearyAuto####################################################################
-def CalculateGearyAutoHydrophobicity(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateGearyAutoHydrophobicity(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the Geary Autocorrelation descriptors based on hydrophobicity.
 
@@ -848,7 +860,7 @@ def CalculateGearyAutoHydrophobicity(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateGearyAutoAvFlexibility(ProteinSequence: str):
+def CalculateGearyAutoAvFlexibility(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the Geary Autocorrelation descriptors based on AvFlexibility.
 
@@ -859,7 +871,7 @@ def CalculateGearyAutoAvFlexibility(ProteinSequence: str):
 
     Returns
     -------
-    result : Dict
+    result : Dict[str, float]
         contains 30 Geary Autocorrelation descriptors based on AvFlexibility.
 
     Examples
@@ -872,7 +884,7 @@ def CalculateGearyAutoAvFlexibility(ProteinSequence: str):
     return result
 
 
-def CalculateGearyAutoPolarizability(ProteinSequence: str):
+def CalculateGearyAutoPolarizability(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the Geary Autocorrelation descriptors based on Polarizability.
 
@@ -883,7 +895,7 @@ def CalculateGearyAutoPolarizability(ProteinSequence: str):
 
     Returns
     -------
-    result : Dict
+    result : Dict[str, float]
         contains 30 Geary Autocorrelation descriptors based on Polarizability.
 
     Examples
@@ -896,7 +908,7 @@ def CalculateGearyAutoPolarizability(ProteinSequence: str):
     return result
 
 
-def CalculateGearyAutoFreeEnergy(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateGearyAutoFreeEnergy(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the Geary Autocorrelation descriptors based on FreeEnergy.
 
@@ -919,7 +931,7 @@ def CalculateGearyAutoFreeEnergy(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateGearyAutoResidueASA(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateGearyAutoResidueASA(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the Geary Autocorrelation descriptors based on ResidueASA.
 
@@ -942,7 +954,7 @@ def CalculateGearyAutoResidueASA(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateGearyAutoResidueVol(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateGearyAutoResidueVol(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the Geary Autocorrelation descriptors based on ResidueVol.
 
@@ -965,7 +977,7 @@ def CalculateGearyAutoResidueVol(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateGearyAutoSteric(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateGearyAutoSteric(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the Geary Autocorrelation descriptors based on Steric.
 
@@ -988,7 +1000,7 @@ def CalculateGearyAutoSteric(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateGearyAutoMutability(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateGearyAutoMutability(ProteinSequence: str) -> dict[str, float]:
     """
     Calculte the Geary Autocorrelation descriptors based on Mutability.
 
@@ -1011,7 +1023,7 @@ def CalculateGearyAutoMutability(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateNormalizedMoreauBrotoAutoTotal(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateNormalizedMoreauBrotoAutoTotal(ProteinSequence: str) -> dict[str, float]:
     """
     Compute normalized Moreau Broto autocorrelation descriptors based on 8
     proterties of AADs.
@@ -1032,7 +1044,7 @@ def CalculateNormalizedMoreauBrotoAutoTotal(ProteinSequence: str) -> dict[Any, A
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateNormalizedMoreauBrotoAutoTotal(protein)
     """
-    result: dict[Any, Any] = {}
+    result: dict[str, float] = {}
     result.update(CalculateNormalizedMoreauBrotoAutoHydrophobicity(ProteinSequence))
     result.update(CalculateNormalizedMoreauBrotoAutoAvFlexibility(ProteinSequence))
     result.update(CalculateNormalizedMoreauBrotoAutoPolarizability(ProteinSequence))
@@ -1044,7 +1056,7 @@ def CalculateNormalizedMoreauBrotoAutoTotal(ProteinSequence: str) -> dict[Any, A
     return result
 
 
-def CalculateMoranAutoTotal(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateMoranAutoTotal(ProteinSequence: str) -> dict[str, float]:
     """
     Compute Moran autocorrelation descriptors based on 8 properties of AADs.
 
@@ -1064,7 +1076,7 @@ def CalculateMoranAutoTotal(ProteinSequence: str) -> dict[Any, Any]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateMoranAutoTotal(protein)
     """
-    result: dict[Any, Any] = {}
+    result: dict[str, float] = {}
     result.update(CalculateMoranAutoHydrophobicity(ProteinSequence))
     result.update(CalculateMoranAutoAvFlexibility(ProteinSequence))
     result.update(CalculateMoranAutoPolarizability(ProteinSequence))
@@ -1076,7 +1088,7 @@ def CalculateMoranAutoTotal(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateGearyAutoTotal(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateGearyAutoTotal(ProteinSequence: str) -> dict[str, float]:
     """
     Compute Geary autocorrelation descriptors based on 8 properties of AADs.
 
@@ -1096,7 +1108,7 @@ def CalculateGearyAutoTotal(ProteinSequence: str) -> dict[Any, Any]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateGearyAutoTotal(protein)
     """
-    result: dict[Any, Any] = {}
+    result: dict[str, float] = {}
     result.update(CalculateGearyAutoHydrophobicity(ProteinSequence))
     result.update(CalculateGearyAutoAvFlexibility(ProteinSequence))
     result.update(CalculateGearyAutoPolarizability(ProteinSequence))
@@ -1108,7 +1120,7 @@ def CalculateGearyAutoTotal(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateAutoTotal(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateAutoTotal(ProteinSequence: str) -> dict[str, float]:
     """
     Compute all autocorrelation descriptors based on 8
     properties of AADs.
@@ -1130,7 +1142,7 @@ def CalculateAutoTotal(ProteinSequence: str) -> dict[Any, Any]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateGearyAutoTotal(protein)
     """
-    result: dict[Any, Any] = {}
+    result: dict[str, float] = {}
     result.update(CalculateNormalizedMoreauBrotoAutoTotal(ProteinSequence))
     result.update(CalculateMoranAutoTotal(ProteinSequence))
     result.update(CalculateGearyAutoTotal(ProteinSequence))

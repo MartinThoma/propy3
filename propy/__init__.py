@@ -24,9 +24,7 @@ AALetter: list[str] = list("ARNDCEQGHILKMFPSTWYV")
 
 def _load_json(name: str) -> Any:
     """Load a JSON file shipped in the ``propy/data`` directory."""
-    return json.loads(
-        files(__name__).joinpath("data", name).read_text(encoding="utf-8")
-    )
+    return json.loads((files(__name__) / "data" / name).read_text(encoding="utf-8"))
 
 
 ProteinSequence_docstring = """ProteinSequence: str

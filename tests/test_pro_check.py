@@ -21,7 +21,7 @@ import pytest
 from propy.ProCheck import ProteinCheck
 
 
-def test_main():
+def test_main() -> None:
     protein = "ADGCGVGEGTGQGPMCNCMCMKWVYADEDAADLESDSFADEDASLESDSFPWSNQRVFCSFADEDASU"
     print(ProteinCheck(protein))
 
@@ -35,6 +35,6 @@ def test_main():
         pytest.param("ACDEFX", 0, id="unknown-letter-last"),
     ],
 )
-def test_check_returns_length_of_valid_protein(protein, expected):
+def test_check_returns_length_of_valid_protein(protein: str, expected: int) -> None:
     """The sequence check returns the length, or 0 if a letter is no amino acid."""
     assert ProteinCheck(protein) == expected

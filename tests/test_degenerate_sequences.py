@@ -1,5 +1,8 @@
 """Tests for sequences that are too short or too uniform for a descriptor."""
 
+from collections.abc import Callable
+from typing import Any
+
 import pytest
 
 from propy import CTD, AAComposition, AALetter, Autocorrelation, PseudoAAC
@@ -11,13 +14,13 @@ PEPTIDE = "ACDEFGHIKL"
 
 
 @pytest.mark.parametrize("method", ["GetPAAC", "GetAPAAC", "GetALL"])
-def test_too_large_lamda_is_reported(method):
+def test_too_large_lamda_is_reported(method: str) -> None:
     """A peptide that is not longer than lamda gives an error that names lamda."""
     with pytest.raises(ValueError, match="lamda is 10 and the length is 10"):
         getattr(GetProDes(PEPTIDE), method)()
 
 
-def test_short_peptide_works_with_smaller_lamda():
+def test_short_peptide_works_with_smaller_lamda() -> None:
     """All descriptors of a short peptide can be calculated with a smaller lamda."""
     result = GetProDes(PEPTIDE).GetALL(paac_lamda=9, apaac_lamda=9)
     assert "PAAC29" in result
@@ -40,7 +43,9 @@ def test_short_peptide_works_with_smaller_lamda():
         pytest.param(60, id="60-residues"),
     ],
 )
-def test_autocorrelation_of_uniform_protein_is_rejected(calculate_descriptors, length):
+def test_autocorrelation_of_uniform_protein_is_rejected(
+    calculate_descriptors: Callable[..., Any], length: int
+) -> None:
     """
     Moran and Geary descriptors are not calculated for a repeated amino acid.
 
@@ -56,13 +61,13 @@ def test_autocorrelation_of_uniform_protein_is_rejected(calculate_descriptors, l
                 calculate_descriptors(amino_acid * length, values, name)
 
 
-def test_empty_sequence_is_rejected():
+def test_empty_sequence_is_rejected() -> None:
     """An empty sequence is reported when the descriptor object is created."""
     with pytest.raises(ValueError, match="sequence is empty"):
         GetProDes("")
 
 
-def test_empty_sequence_is_not_a_valid_protein():
+def test_empty_sequence_is_not_a_valid_protein() -> None:
     """The sequence check returns 0 for an empty sequence."""
     assert ProteinCheck("") == 0
 
@@ -116,7 +121,9 @@ def test_empty_sequence_is_not_a_valid_protein():
         ),
     ],
 )
-def test_minimum_length_is_reported(calculate_descriptors, minimum, descriptor):
+def test_minimum_length_is_reported(
+    calculate_descriptors: Callable[..., Any], minimum: int, descriptor: str
+) -> None:
     """A descriptor names the number of amino acids that it needs at least."""
     message = f"The {descriptor} needs a protein sequence of at least {minimum} amino"
     with pytest.raises(ValueError, match=message):
@@ -136,8 +143,8 @@ def test_minimum_length_is_reported(calculate_descriptors, minimum, descriptor):
     ],
 )
 def test_error_for_uniform_protein_explains_the_reason(
-    calculate_descriptors, descriptor
-):
+    calculate_descriptors: Callable[..., Any], descriptor: str
+) -> None:
     """The error for a repeated amino acid names the descriptor and the property."""
     with pytest.raises(ValueError, match="not defined") as error:
         calculate_descriptors("AAA", Autocorrelation._Steric, "Steric")
@@ -148,7 +155,7 @@ def test_error_for_uniform_protein_explains_the_reason(
     )
 
 
-def test_error_for_too_large_lamda_explains_the_solution():
+def test_error_for_too_large_lamda_explains_the_solution() -> None:
     """The error for a too large lamda names the parameters that have to be changed."""
     with pytest.raises(ValueError, match="lamda") as error:
         PseudoAAC.GetAPseudoAAC("A", lamda=1)
@@ -159,7 +166,7 @@ def test_error_for_too_large_lamda_explains_the_solution():
     )
 
 
-def test_error_for_empty_sequence_does_not_blame_lamda():
+def test_error_for_empty_sequence_does_not_blame_lamda() -> None:
     """An empty sequence is reported as such if lamda is 0."""
     with pytest.raises(ValueError, match="at least 1 amino acid, but got 0"):
         PseudoAAC.GetAPseudoAAC("", lamda=0)

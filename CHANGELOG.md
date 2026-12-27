@@ -14,6 +14,8 @@ for the effect on your results.
 
 Other changes:
 
+* ENH: propy ships its type annotations (`py.typed`), so that type checkers such as mypy
+  check code that uses it. All functions are annotated.
 * BUG: `GetProteinSequenceFromTxt` numbered the downloaded sequences by the line in
   the file, so that empty lines were counted as well.
 * TST: Compare the descriptors with those of the R package protr and add tests for

@@ -30,7 +30,7 @@ from propy.AAComposition import (
 )
 
 
-def test_main():
+def test_main() -> None:
     protein = "ADGCGVGEGTGQGPMCNCMCMKWVYADEDAADLESDSFADEDASLESDSFPWSNQRVFCSFADEDAS"
 
     AAC = CalculateAAComposition(protein)
@@ -43,7 +43,7 @@ def test_main():
     print(len(res))
 
 
-def test_composition_is_given_in_percent():
+def test_composition_is_given_in_percent() -> None:
     """The amino acid composition is the percentage of each amino acid."""
     result = CalculateAAComposition("AAC")
     assert list(result) == AALetter
@@ -58,7 +58,9 @@ def test_composition_is_given_in_percent():
         pytest.param("CAAAC", {"CA": 25.0, "AA": 50.0, "AC": 25.0}, id="mixed"),
     ],
 )
-def test_dipeptide_composition_counts_each_pair_of_neighbours(protein, expected):
+def test_dipeptide_composition_counts_each_pair_of_neighbours(
+    protein: str, expected: dict[str, float]
+) -> None:
     """
     The dipeptide composition is the percentage of each pair of neighbours.
 
@@ -78,14 +80,16 @@ def test_dipeptide_composition_counts_each_pair_of_neighbours(protein, expected)
         pytest.param("AC", {}, id="too-short"),
     ],
 )
-def test_spectrum_counts_each_tripeptide(protein, expected):
+def test_spectrum_counts_each_tripeptide(
+    protein: str, expected: dict[str, int]
+) -> None:
     """The spectrum counts each tripeptide of a protein, including overlapping ones."""
     result = GetSpectrumDict(protein)
     assert list(result) == ["".join(kmer) for kmer in product(AALetter, repeat=3)]
     assert {k: v for k, v in result.items() if v} == expected
 
 
-def test_combined_composition_has_all_descriptors():
+def test_combined_composition_has_all_descriptors() -> None:
     """The combined composition has the values for one, two and three amino acids."""
     result = CalculateAADipeptideComposition("AAAC")
     assert len(result) == 20 + 400 + 8000
@@ -99,6 +103,6 @@ def test_combined_composition_has_all_descriptors():
     }
 
 
-def test_kmers_have_the_requested_length():
+def test_kmers_have_the_requested_length() -> None:
     """Only sub-sequences with k residues are counted, not the shorter rest at the end."""
     assert _count_kmers("AAAC", 2) == {"AA": 2, "AC": 1}

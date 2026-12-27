@@ -1,6 +1,8 @@
 """Tests for descriptors that are based on user-defined properties."""
 
+from collections.abc import Callable
 from functools import partial
+from typing import Any
 
 import pytest
 
@@ -67,7 +69,9 @@ PROTEIN = "ADGCGVGEGTGQGPMCNCMCMKWVYADEDAADLESDSFADEDASLESDSFPWSNQRVFCSFADEDAS"
         ),
     ],
 )
-def test_missing_user_defined_property_is_reported(function, message):
+def test_missing_user_defined_property_is_reported(
+    function: Callable[..., Any], message: str
+) -> None:
     """
     A descriptor for a user-defined property explains that the property is missing.
 
@@ -84,7 +88,7 @@ def test_missing_user_defined_property_is_reported(function, message):
         pytest.param(PseudoAAC.NormalizeEachAAP, id="pseudo-aac"),
     ],
 )
-def test_incomplete_property_is_reported(normalize):
+def test_incomplete_property_is_reported(normalize: Callable[..., Any]) -> None:
     """A property that does not cover all 20 amino acids is rejected."""
     with pytest.raises(ValueError, match="AAP") as error:
         normalize({"A": 1.0})
@@ -94,7 +98,7 @@ def test_incomplete_property_is_reported(normalize):
     )
 
 
-def test_error_for_missing_distances_explains_the_solution():
+def test_error_for_missing_distances_explains_the_solution() -> None:
     """The error for a missing distance matrix says where to get one."""
     with pytest.raises(ValueError, match="distancematrix") as error:
         QuasiSequenceOrder.GetSequenceOrderCouplingNumber("AC", 1, {})
@@ -104,7 +108,7 @@ def test_error_for_missing_distances_explains_the_solution():
     )
 
 
-def test_error_for_missing_properties_explains_the_solution():
+def test_error_for_missing_properties_explains_the_solution() -> None:
     """The error for missing properties shows how to pass them."""
     with pytest.raises(ValueError, match="AAP") as error:
         PseudoAAC.GetPseudoAAC("ACD", lamda=1)
@@ -114,7 +118,7 @@ def test_error_for_missing_properties_explains_the_solution():
     )
 
 
-def test_user_defined_properties_match_builtin_descriptors():
+def test_user_defined_properties_match_builtin_descriptors() -> None:
     """Passing the built-in properties explicitly gives the built-in descriptors."""
     protein = GetProDes(PROTEIN)
     properties = [
@@ -129,7 +133,7 @@ def test_user_defined_properties_match_builtin_descriptors():
     assert list(protein.GetQSOp(distancematrix=matrix).values()) == expected
 
 
-def test_pseudo_aac_without_correlation_needs_no_property():
+def test_pseudo_aac_without_correlation_needs_no_property() -> None:
     """With lamda=0, the pseudo amino acid composition is the plain composition."""
     protein = GetProDes(PROTEIN)
     assert list(protein.GetPAACp(lamda=0).values()) == list(
@@ -137,7 +141,7 @@ def test_pseudo_aac_without_correlation_needs_no_property():
     )
 
 
-def test_aaindex1_entry_is_rejected_as_matrix():
+def test_aaindex1_entry_is_rejected_as_matrix() -> None:
     """Requesting an aaindex1 entry as a pair matrix names the wrong entry."""
     with pytest.raises(ValueError, match="KRIW790103"):
         GetAAIndex23("KRIW790103", path=None)

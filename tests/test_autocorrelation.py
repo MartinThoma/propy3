@@ -29,7 +29,7 @@ from propy.Autocorrelation import (
 )
 
 
-def test_moreau_broto_lag_is_distance_between_residues():
+def test_moreau_broto_lag_is_distance_between_residues() -> None:
     """
     The lag of a Moreau-Broto descriptor is the distance between the residues.
 
@@ -41,7 +41,7 @@ def test_moreau_broto_lag_is_distance_between_residues():
     assert list(result.values()) == [-1.0, 1.0] * 15
 
 
-def test_main():
+def test_main() -> None:
     protein = "ADGCGVGEGTGQGPMCNCMCMKWVYADEDAADLESDSFADEDASLESDSFPWSNQRVFCSFADEDAS"
     temp1 = CalculateNormalizedMoreauBrotoAuto(
         protein, AAProperty=_AAProperty, AAPropertyName=_AAPropertyName
@@ -68,7 +68,9 @@ KINDS = [
 
 @pytest.mark.parametrize(("name", "values"), PROPERTIES)
 @pytest.mark.parametrize(("kind", "prefix"), KINDS)
-def test_autocorrelation_of_single_property(kind, prefix, name, values):
+def test_autocorrelation_of_single_property(
+    kind: str, prefix: str, name: str, values: dict[str, float]
+) -> None:
     """The function for a built-in property uses the values and name of that property."""
     result = getattr(Autocorrelation, f"Calculate{kind}{name.lstrip('_')}")(PROTEIN)
     assert list(result) == [f"{prefix}{name}{lag}" for lag in range(1, 31)]
@@ -77,7 +79,7 @@ def test_autocorrelation_of_single_property(kind, prefix, name, values):
 
 
 @pytest.mark.parametrize(("kind", "prefix"), KINDS)
-def test_autocorrelation_of_several_properties(kind, prefix):
+def test_autocorrelation_of_several_properties(kind: str, prefix: str) -> None:
     """The descriptors of several given properties are grouped by property name."""
     calculate_each = getattr(Autocorrelation, f"CalculateEach{kind}")
     names = _AAPropertyName[:2]
@@ -90,7 +92,7 @@ def test_autocorrelation_of_several_properties(kind, prefix):
     }
 
 
-def test_autocorrelation_total_has_all_descriptors():
+def test_autocorrelation_total_has_all_descriptors() -> None:
     """The total contains each kind of autocorrelation for each built-in property."""
     expected = {}
     for kind in ("NormalizedMoreauBrotoAuto", "MoranAuto", "GearyAuto"):
@@ -120,7 +122,9 @@ def test_autocorrelation_total_has_all_descriptors():
         pytest.param("GearyAuto", "GearyAuto", [1.25, 0.556, 0.833, 1.667], id="geary"),
     ],
 )
-def test_autocorrelation_of_short_protein(kind, prefix, expected):
+def test_autocorrelation_of_short_protein(
+    kind: str, prefix: str, expected: list[float]
+) -> None:
     """
     The descriptors are 0 for a lag that is not less than the length of the protein.
 

@@ -2,6 +2,8 @@
 
 import itertools
 import warnings
+from collections.abc import Callable
+from typing import Any
 
 import pytest
 
@@ -38,14 +40,16 @@ WARNING_METHODS = ["GetAAComp", "GetDPComp", "GetTPComp", "GetCTD"]
         ),
     ],
 )
-def test_unknown_letter_is_reported_with_position(method, protein, message):
+def test_unknown_letter_is_reported_with_position(
+    method: str, protein: str, message: str
+) -> None:
     """A descriptor that needs a property of each residue names the unknown letter."""
     with pytest.raises(ValueError, match=message):
         getattr(GetProDes(protein), method)()
 
 
 @pytest.mark.parametrize("method", WARNING_METHODS)
-def test_uncounted_letter_causes_a_warning(method):
+def test_uncounted_letter_causes_a_warning(method: str) -> None:
     """
     Composition and CTD descriptors warn about letters that they do not count.
 
@@ -57,7 +61,7 @@ def test_uncounted_letter_causes_a_warning(method):
     assert {warning.filename for warning in record} == {__file__}
 
 
-def test_caller_without_module_name_gets_the_warning():
+def test_caller_without_module_name_gets_the_warning() -> None:
     """Code that runs without a module name, for example with exec, is warned as well."""
     namespace = {"protein": GetProDes("AXC")}
     with pytest.warns(UserWarning, match="'X' at position 2"):
@@ -65,14 +69,14 @@ def test_caller_without_module_name_gets_the_warning():
 
 
 @pytest.mark.parametrize("method", [*FAILING_METHODS, *WARNING_METHODS, "GetALL"])
-def test_standard_amino_acids_cause_no_warning(method):
+def test_standard_amino_acids_cause_no_warning(method: str) -> None:
     """A sequence of standard amino acids is processed without a warning."""
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         getattr(GetProDes(PROTEIN), method)()
 
 
-def test_user_defined_distances_can_cover_additional_letters():
+def test_user_defined_distances_can_cover_additional_letters() -> None:
     """A user-defined distance matrix may contain more than the 20 amino acids."""
     pairs = itertools.product([*AALetter, "X"], repeat=2)
     distances = {first + second: 2.0 for first, second in pairs}
@@ -82,7 +86,7 @@ def test_user_defined_distances_can_cover_additional_letters():
     assert result == 8.0
 
 
-def test_user_defined_classes_can_cover_additional_letters():
+def test_user_defined_classes_can_cover_additional_letters() -> None:
     """A user-defined CTD classification may contain more than the 20 amino acids."""
     classes = {"1": "ARNDCEQGHI", "2": "LKMFPSTWYV", "3": "X"}
     with warnings.catch_warnings():
@@ -112,7 +116,9 @@ def test_user_defined_classes_can_cover_additional_letters():
         ),
     ],
 )
-def test_incomplete_table_does_not_blame_the_sequence(calculate_descriptors):
+def test_incomplete_table_does_not_blame_the_sequence(
+    calculate_descriptors: Callable[..., Any],
+) -> None:
     """A table without a standard amino acid still fails with a KeyError."""
     table = dict.fromkeys(AALetter, 0.0) | {"A": 1.0, "X": 1.0}
     del table["C"]

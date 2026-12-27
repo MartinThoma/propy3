@@ -16,6 +16,7 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor,
 # Boston, MA  02110-1301, USA.
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -25,7 +26,7 @@ from propy import QuasiSequenceOrder as QSO
 from propy.QuasiSequenceOrder import GetSequenceOrderCouplingNumberTotal
 
 
-def test_main():
+def test_main() -> None:
     # from propy.QuasiSequenceOrder import GetQuasiSequenceOrderp
 
     protein = "ELRLRYCAPAGFALLKCNDADYDGFKTNCSNVSVVHCTNLMNTTVTTGLLLNGSYSENRT\
@@ -85,7 +86,9 @@ LAG_PART = [0.484848, 0.363636]
         pytest.param(QSO.GetSequenceOrderCouplingNumberGrant, "taugrant", id="grant"),
     ],
 )
-def test_coupling_number_is_sum_of_squared_distances(function, prefix):
+def test_coupling_number_is_sum_of_squared_distances(
+    function: Callable[..., Any], prefix: str
+) -> None:
     """The coupling number for a lag is the sum of the squared distances."""
     assert function(PROTEIN, **OPTIONS) == {f"{prefix}1": 16.0, f"{prefix}2": 12.0}
 
@@ -110,7 +113,9 @@ def test_coupling_number_is_sum_of_squared_distances(function, prefix):
         ),
     ],
 )
-def test_quasi_sequence_order_is_weighted_with_coupling_numbers(functions, prefix):
+def test_quasi_sequence_order_is_weighted_with_coupling_numbers(
+    functions: tuple[Callable[..., Any], Callable[..., Any]], prefix: str
+) -> None:
     """
     The composition and the coupling numbers are divided by their weighted sum.
 
@@ -125,14 +130,14 @@ def test_quasi_sequence_order_is_weighted_with_coupling_numbers(functions, prefi
     }
 
 
-def test_quasi_sequence_order_with_user_defined_distances():
+def test_quasi_sequence_order_with_user_defined_distances() -> None:
     """All descriptors for user-defined distances are returned together."""
     result = QSO.GetQuasiSequenceOrderp(PROTEIN, weight=0.2, **OPTIONS)
     assert list(result) == [f"QSO{number}" for number in range(1, 23)]
     assert list(result.values()) == COMPOSITION_PART + LAG_PART
 
 
-def test_built_in_distances_use_the_given_lag_and_weight():
+def test_built_in_distances_use_the_given_lag_and_weight() -> None:
     """The descriptors for the built-in distances depend on maxlag and weight."""
     schneider: dict[str, Any] = {"maxlag": 2, "distancematrix": QSO._Distance1}
     grantham: dict[str, Any] = {"maxlag": 2, "distancematrix": QSO._Distance2}
@@ -148,7 +153,7 @@ def test_built_in_distances_use_the_given_lag_and_weight():
     )
 
 
-def test_composition_part_is_precise_for_large_distances():
+def test_composition_part_is_precise_for_large_distances() -> None:
     """
     The composition part does not vanish if the distances between residues are large.
 
@@ -161,12 +166,12 @@ def test_composition_part_is_precise_for_large_distances():
     assert result["QSO5"] == 1.11111e-07
 
 
-def test_coupling_number_is_rounded_to_3_decimals():
+def test_coupling_number_is_rounded_to_3_decimals() -> None:
     """The coupling number has 3 decimals."""
     assert QSO.GetSequenceOrderCouplingNumber("AC", 1, {"AC": 1.11}) == 1.232
 
 
-def test_amino_acid_composition_is_given_as_fraction():
+def test_amino_acid_composition_is_given_as_fraction() -> None:
     """The amino acid composition of this module is a fraction, not a percentage."""
     result = QSO.GetAAComposition("AAC")
     assert list(result) == AALetter

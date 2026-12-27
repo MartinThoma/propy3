@@ -36,7 +36,7 @@ References
 """
 
 import math
-from typing import Any
+from collections.abc import Mapping
 
 from propy import AALetter
 from propy.ProCheck import _check_minimum_length, _warn_about_unknown_letters
@@ -87,7 +87,7 @@ _AATPropertyName = (
 )
 
 
-def StringtoNum(ProteinSequence: str, AAProperty: dict[Any, Any]) -> str:
+def StringtoNum(ProteinSequence: str, AAProperty: Mapping[str, str]) -> str:
     """
     Tranform the protein sequence into the string form such as 32123223132121123.
 
@@ -95,7 +95,7 @@ def StringtoNum(ProteinSequence: str, AAProperty: dict[Any, Any]) -> str:
     ----------
     ProteinSequence : str
         a pure protein sequence
-    AAProperty: Dict[Any, Any]
+    AAProperty : Mapping[str, str]
         contains classifciation of amino acids such as _Polarizability.
 
     Returns
@@ -122,8 +122,8 @@ def StringtoNum(ProteinSequence: str, AAProperty: dict[Any, Any]) -> str:
 
 
 def CalculateComposition(
-    ProteinSequence: str, AAProperty: dict[Any, Any], AAPName: str
-) -> dict[Any, Any]:
+    ProteinSequence: str, AAProperty: Mapping[str, str], AAPName: str
+) -> dict[str, float]:
     """
     Compute composition descriptors.
 
@@ -131,14 +131,14 @@ def CalculateComposition(
     ----------
     ProteinSequence : str
         a pure protein sequence
-    AAProperty : Dict[Any, Any]
+    AAProperty : Mapping[str, str]
         contains classifciation of amino acids such as _Polarizability.
     AAPName : str
         used for indicating a AAP name.
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains composition descriptors based on the given property.
 
     Examples
@@ -159,8 +159,8 @@ def CalculateComposition(
 
 
 def CalculateTransition(
-    ProteinSequence: str, AAProperty: dict[Any, Any], AAPName: str
-) -> dict[Any, Any]:
+    ProteinSequence: str, AAProperty: Mapping[str, str], AAPName: str
+) -> dict[str, float]:
     """
     Compute transition descriptors.
 
@@ -168,14 +168,14 @@ def CalculateTransition(
     ----------
     ProteinSequence : str
         a pure protein sequence
-    AAProperty : Dict[Any, Any]
+    AAProperty : Mapping[str, str]
         contains classifciation of amino acids such as _Polarizability.
     AAPName : str
         used for indicating a AAP name.
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains transition descriptors based on the given property.
 
     Examples
@@ -203,8 +203,8 @@ def CalculateTransition(
 
 
 def CalculateDistribution(
-    ProteinSequence: str, AAProperty: dict[Any, Any], AAPName: str
-) -> dict[Any, Any]:
+    ProteinSequence: str, AAProperty: Mapping[str, str], AAPName: str
+) -> dict[str, float]:
     """
     Compute distribution descriptors.
 
@@ -212,13 +212,13 @@ def CalculateDistribution(
     ----------
     ProteinSequence : str
         a pure protein sequence.
-    AAProperty : Dict[Any, Any]
+    AAProperty : Mapping[str, str]
         contains classifciation of amino acids such as _Polarizability
     AAPName : str
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Distribution descriptors based on the given property.
 
     Examples
@@ -265,7 +265,7 @@ def CalculateDistribution(
     return Result
 
 
-def CalculateCompositionHydrophobicity(ProteinSequence: str):
+def CalculateCompositionHydrophobicity(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate composition descriptors based on Hydrophobicity of AADs.
 
@@ -276,7 +276,7 @@ def CalculateCompositionHydrophobicity(ProteinSequence: str):
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Composition descriptors based on Hydrophobicity.
 
     Examples
@@ -288,7 +288,7 @@ def CalculateCompositionHydrophobicity(ProteinSequence: str):
     return CalculateComposition(ProteinSequence, _Hydrophobicity, "_Hydrophobicity")
 
 
-def CalculateCompositionNormalizedVDWV(ProteinSequence: str):
+def CalculateCompositionNormalizedVDWV(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate composition descriptors based on NormalizedVDWV of AADs.
 
@@ -299,7 +299,7 @@ def CalculateCompositionNormalizedVDWV(ProteinSequence: str):
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Composition descriptors based on NormalizedVDWV.
 
     Examples
@@ -311,7 +311,7 @@ def CalculateCompositionNormalizedVDWV(ProteinSequence: str):
     return CalculateComposition(ProteinSequence, _NormalizedVDWV, "_NormalizedVDWV")
 
 
-def CalculateCompositionPolarity(ProteinSequence: str):
+def CalculateCompositionPolarity(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate composition descriptors based on Polarity of AADs.
 
@@ -322,7 +322,7 @@ def CalculateCompositionPolarity(ProteinSequence: str):
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Composition descriptors based on Polarity.
 
     Examples
@@ -334,7 +334,7 @@ def CalculateCompositionPolarity(ProteinSequence: str):
     return CalculateComposition(ProteinSequence, _Polarity, "_Polarity")
 
 
-def CalculateCompositionCharge(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateCompositionCharge(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate composition descriptors based on Charge of AADs.
 
@@ -345,7 +345,7 @@ def CalculateCompositionCharge(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Composition descriptors based on Charge.
 
     Examples
@@ -357,7 +357,7 @@ def CalculateCompositionCharge(ProteinSequence: str) -> dict[Any, Any]:
     return CalculateComposition(ProteinSequence, _Charge, "_Charge")
 
 
-def CalculateCompositionSecondaryStr(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateCompositionSecondaryStr(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate composition descriptors based on SecondaryStr of AADs.
 
@@ -368,7 +368,7 @@ def CalculateCompositionSecondaryStr(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Composition descriptors based on SecondaryStr.
 
     Examples
@@ -380,7 +380,7 @@ def CalculateCompositionSecondaryStr(ProteinSequence: str) -> dict[Any, Any]:
     return CalculateComposition(ProteinSequence, _SecondaryStr, "_SecondaryStr")
 
 
-def CalculateCompositionSolventAccessibility(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateCompositionSolventAccessibility(ProteinSequence: str) -> dict[str, float]:
     """
     Clculate composition descriptors based on SolventAccessibility of  AADs.
 
@@ -391,7 +391,7 @@ def CalculateCompositionSolventAccessibility(ProteinSequence: str) -> dict[Any, 
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Composition descriptors based on SolventAccessibility.
 
     Examples
@@ -405,7 +405,7 @@ def CalculateCompositionSolventAccessibility(ProteinSequence: str) -> dict[Any, 
     )
 
 
-def CalculateCompositionPolarizability(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateCompositionPolarizability(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate composition descriptors based on Polarizability of AADs.
 
@@ -416,7 +416,7 @@ def CalculateCompositionPolarizability(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Composition descriptors based on Polarizability.
 
     Examples
@@ -428,7 +428,7 @@ def CalculateCompositionPolarizability(ProteinSequence: str) -> dict[Any, Any]:
     return CalculateComposition(ProteinSequence, _Polarizability, "_Polarizability")
 
 
-def CalculateTransitionHydrophobicity(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateTransitionHydrophobicity(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate Transition descriptors based on Hydrophobicity of AADs.
 
@@ -439,7 +439,7 @@ def CalculateTransitionHydrophobicity(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Transition descriptors based on Hydrophobicity.
 
     Examples
@@ -452,7 +452,7 @@ def CalculateTransitionHydrophobicity(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateTransitionNormalizedVDWV(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateTransitionNormalizedVDWV(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate Transition descriptors based on NormalizedVDWV of AADs.
 
@@ -463,7 +463,7 @@ def CalculateTransitionNormalizedVDWV(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Transition descriptors based on NormalizedVDWV.
 
     Examples
@@ -476,7 +476,7 @@ def CalculateTransitionNormalizedVDWV(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateTransitionPolarity(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateTransitionPolarity(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate Transition descriptors based on Polarity of AADs.
 
@@ -487,7 +487,7 @@ def CalculateTransitionPolarity(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Transition descriptors based on Polarity.
 
     Examples
@@ -500,7 +500,7 @@ def CalculateTransitionPolarity(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateTransitionCharge(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateTransitionCharge(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate Transition descriptors based on Charge of AADs.
 
@@ -511,7 +511,7 @@ def CalculateTransitionCharge(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Transition descriptors based on Charge.
 
     Examples
@@ -524,7 +524,7 @@ def CalculateTransitionCharge(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateTransitionSecondaryStr(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateTransitionSecondaryStr(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate Transition descriptors based on SecondaryStr of AADs.
 
@@ -535,7 +535,7 @@ def CalculateTransitionSecondaryStr(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Transition descriptors based on SecondaryStr.
 
     Examples
@@ -548,7 +548,7 @@ def CalculateTransitionSecondaryStr(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateTransitionSolventAccessibility(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateTransitionSolventAccessibility(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate Transition descriptors based on SolventAccessibility of  AADs.
 
@@ -559,7 +559,7 @@ def CalculateTransitionSolventAccessibility(ProteinSequence: str) -> dict[Any, A
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Transition descriptors based on SolventAccessibility.
 
     Examples
@@ -574,7 +574,7 @@ def CalculateTransitionSolventAccessibility(ProteinSequence: str) -> dict[Any, A
     return result
 
 
-def CalculateTransitionPolarizability(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateTransitionPolarizability(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate Transition descriptors based on Polarizability of AADs.
 
@@ -585,7 +585,7 @@ def CalculateTransitionPolarizability(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Transition descriptors based on Polarizability.
 
     Examples
@@ -598,7 +598,7 @@ def CalculateTransitionPolarizability(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateDistributionHydrophobicity(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateDistributionHydrophobicity(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate Distribution descriptors based on Hydrophobicity of AADs.
 
@@ -609,7 +609,7 @@ def CalculateDistributionHydrophobicity(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Distribution descriptors based on Hydrophobicity.
 
     Examples
@@ -622,7 +622,7 @@ def CalculateDistributionHydrophobicity(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateDistributionNormalizedVDWV(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateDistributionNormalizedVDWV(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate Distribution descriptors based on NormalizedVDWV of AADs.
 
@@ -633,7 +633,7 @@ def CalculateDistributionNormalizedVDWV(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Distribution descriptors based on NormalizedVDWV.
 
     Examples
@@ -646,7 +646,7 @@ def CalculateDistributionNormalizedVDWV(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateDistributionPolarity(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateDistributionPolarity(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate Distribution descriptors based on Polarity of AADs.
 
@@ -657,7 +657,7 @@ def CalculateDistributionPolarity(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Distribution descriptors based on Polarity.
 
     Examples
@@ -670,7 +670,7 @@ def CalculateDistributionPolarity(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateDistributionCharge(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateDistributionCharge(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate Distribution descriptors based on Charge of AADs.
 
@@ -681,7 +681,7 @@ def CalculateDistributionCharge(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Distribution descriptors based on Charge.
 
     Examples
@@ -694,7 +694,7 @@ def CalculateDistributionCharge(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateDistributionSecondaryStr(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateDistributionSecondaryStr(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate Distribution descriptors based on SecondaryStr of AADs.
 
@@ -705,7 +705,7 @@ def CalculateDistributionSecondaryStr(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Distribution descriptors based on SecondaryStr.
 
     Examples
@@ -718,7 +718,7 @@ def CalculateDistributionSecondaryStr(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateDistributionSolventAccessibility(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateDistributionSolventAccessibility(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate Distribution descriptors based on SolventAccessibility of  AADs.
 
@@ -729,7 +729,7 @@ def CalculateDistributionSolventAccessibility(ProteinSequence: str) -> dict[Any,
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Distribution descriptors based on SolventAccessibility.
 
     Examples
@@ -744,7 +744,7 @@ def CalculateDistributionSolventAccessibility(ProteinSequence: str) -> dict[Any,
     return result
 
 
-def CalculateDistributionPolarizability(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateDistributionPolarizability(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate Distribution descriptors based on Polarizability of AADs.
 
@@ -755,7 +755,7 @@ def CalculateDistributionPolarizability(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains Distribution descriptors based on Polarizability.
 
     Examples
@@ -768,7 +768,7 @@ def CalculateDistributionPolarizability(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateC(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateC(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate all composition descriptors based seven different properties of AADs.
 
@@ -779,7 +779,7 @@ def CalculateC(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains all composition descriptors.
 
     Examples
@@ -788,7 +788,7 @@ def CalculateC(ProteinSequence: str) -> dict[Any, Any]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateC(protein)
     """
-    result: dict[Any, Any] = {}
+    result: dict[str, float] = {}
     result.update(CalculateCompositionPolarizability(ProteinSequence))
     result.update(CalculateCompositionSolventAccessibility(ProteinSequence))
     result.update(CalculateCompositionSecondaryStr(ProteinSequence))
@@ -799,7 +799,7 @@ def CalculateC(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateT(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateT(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate all transition descriptors based seven different properties of AADs.
 
@@ -810,7 +810,7 @@ def CalculateT(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains all transition descriptors.
 
     Examples
@@ -819,7 +819,7 @@ def CalculateT(ProteinSequence: str) -> dict[Any, Any]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateT(protein)
     """
-    result: dict[Any, Any] = {}
+    result: dict[str, float] = {}
     result.update(CalculateTransitionPolarizability(ProteinSequence))
     result.update(CalculateTransitionSolventAccessibility(ProteinSequence))
     result.update(CalculateTransitionSecondaryStr(ProteinSequence))
@@ -830,7 +830,7 @@ def CalculateT(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateD(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateD(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate all distribution descriptors based seven different properties of AADs.
 
@@ -841,7 +841,7 @@ def CalculateD(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains all distribution descriptors.
 
     Examples
@@ -850,7 +850,7 @@ def CalculateD(ProteinSequence: str) -> dict[Any, Any]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateD(protein)
     """
-    result: dict[Any, Any] = {}
+    result: dict[str, float] = {}
     result.update(CalculateDistributionPolarizability(ProteinSequence))
     result.update(CalculateDistributionSolventAccessibility(ProteinSequence))
     result.update(CalculateDistributionSecondaryStr(ProteinSequence))
@@ -861,7 +861,7 @@ def CalculateD(ProteinSequence: str) -> dict[Any, Any]:
     return result
 
 
-def CalculateCTD(ProteinSequence: str) -> dict[Any, Any]:
+def CalculateCTD(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate all CTD descriptors based seven different properties of AADs.
 
@@ -872,7 +872,7 @@ def CalculateCTD(ProteinSequence: str) -> dict[Any, Any]:
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains all CTD descriptors.
 
     Examples
@@ -881,7 +881,7 @@ def CalculateCTD(ProteinSequence: str) -> dict[Any, Any]:
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = CalculateCTD(protein)
     """
-    result: dict[Any, Any] = {}
+    result: dict[str, float] = {}
     result.update(CalculateCompositionPolarizability(ProteinSequence))
     result.update(CalculateCompositionSolventAccessibility(ProteinSequence))
     result.update(CalculateCompositionSecondaryStr(ProteinSequence))

@@ -39,7 +39,7 @@ References
 """
 
 import math
-from typing import Any
+from collections.abc import Mapping
 
 from propy import AALetter, _load_json
 from propy.ProCheck import (
@@ -61,8 +61,8 @@ _Distance2: dict[str, int] = _load_json("grantham-chemical-distance-matrix.json"
 def GetSequenceOrderCouplingNumber(
     ProteinSequence: str,
     d: int = 1,
-    distancematrix: dict[str, float] | None = _Distance1,
-):
+    distancematrix: Mapping[str, float] | None = _Distance1,
+) -> float:
     """
     Compute the dth-rank sequence order coupling number for a protein.
 
@@ -72,7 +72,7 @@ def GetSequenceOrderCouplingNumber(
         a pure protein sequence
     d : int
         the gap between two amino acids.
-    distancematrix : Dict[str, float]
+    distancematrix : Mapping[str, float]
 
     Returns
     -------
@@ -100,8 +100,10 @@ def GetSequenceOrderCouplingNumber(
 
 
 def GetSequenceOrderCouplingNumberp(
-    ProteinSequence: str, maxlag: int = 30, distancematrix: dict[Any, Any] | None = None
-):
+    ProteinSequence: str,
+    maxlag: int = 30,
+    distancematrix: Mapping[str, float] | None = None,
+) -> dict[str, float]:
     """
     Compute the sequence order coupling numbers from 1 to maxlag
     for a given protein sequence based on the user-defined property.
@@ -113,12 +115,12 @@ def GetSequenceOrderCouplingNumberp(
     maxlag : int, optional (default: 30)
         the maximum lag and the length of the protein should be larger
         than maxlag.
-    distancematrix : Dict[Any, Any]
+    distancematrix : Mapping[str, float]
         contains 400 distance values
 
     Returns
     -------
-    Tau : Dict[str]
+    Tau : Dict[str, float]
         contains all sequence order coupling numbers based on the given property
 
     Examples
@@ -136,8 +138,10 @@ def GetSequenceOrderCouplingNumberp(
 
 
 def GetSequenceOrderCouplingNumberSW(
-    ProteinSequence: str, maxlag: int = 30, distancematrix=_Distance1
-):
+    ProteinSequence: str,
+    maxlag: int = 30,
+    distancematrix: Mapping[str, float] = _Distance1,
+) -> dict[str, float]:
     """
     Compute the sequence order coupling numbers from 1 to maxlag for a given
     protein sequence based on the Schneider-Wrede physicochemical distance
@@ -150,12 +154,12 @@ def GetSequenceOrderCouplingNumberSW(
     maxlag : int, optional (default: 30)
         the maximum lag and the length of the protein should be larger than
         maxlag
-    distancematrix : Dict[Any, Any]
+    distancematrix : Mapping[str, float]
         contains Schneider-Wrede physicochemical distance matrix
 
     Returns
     -------
-    Tau : Dict[Any, Any]
+    Tau : Dict[str, float]
         contains all sequence order coupling numbers based on the
         Schneider-Wrede physicochemical distance matrix
 
@@ -174,8 +178,10 @@ def GetSequenceOrderCouplingNumberSW(
 
 
 def GetSequenceOrderCouplingNumberGrant(
-    ProteinSequence: str, maxlag: int = 30, distancematrix=_Distance2
-):
+    ProteinSequence: str,
+    maxlag: int = 30,
+    distancematrix: Mapping[str, float] = _Distance2,
+) -> dict[str, float]:
     """
     Compute the sequence order coupling numbers from 1 to maxlag for a given
     protein sequence based on the Grantham chemical distance matrix.
@@ -187,12 +193,12 @@ def GetSequenceOrderCouplingNumberGrant(
     maxlag : int, optional (default: 30)
         the maximum lag and the length of the protein should be larger than
         maxlag
-    distancematrix : Dict[Any, Any]
+    distancematrix : Mapping[str, float]
         contains Schneider-Wrede physicochemical distance matrix
 
     Returns
     -------
-    Tau : Dict[Any, Any]
+    Tau : Dict[str, float]
         contains all sequence order coupling numbers based on the Grantham
         chemical distance matrix
 
@@ -212,7 +218,7 @@ def GetSequenceOrderCouplingNumberGrant(
 
 def GetSequenceOrderCouplingNumberTotal(
     ProteinSequence: str, maxlag: int = 30
-) -> dict[Any, Any]:
+) -> dict[str, float]:
     """
     Compute the sequence order coupling numbers from 1 to maxlag for a given
     protein sequence.
@@ -226,7 +232,7 @@ def GetSequenceOrderCouplingNumberTotal(
 
     Returns
     -------
-    result : Dict
+    result : Dict[str, float]
         contains all sequence order coupling numbers
 
     Examples
@@ -235,7 +241,7 @@ def GetSequenceOrderCouplingNumberTotal(
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = GetSequenceOrderCouplingNumberTotal(protein)
     """
-    Tau: dict[Any, Any] = {}
+    Tau: dict[str, float] = {}
     Tau.update(GetSequenceOrderCouplingNumberSW(ProteinSequence, maxlag=maxlag))
     Tau.update(GetSequenceOrderCouplingNumberGrant(ProteinSequence, maxlag=maxlag))
     return Tau
@@ -290,8 +296,11 @@ def _calculate_composition_part(
 
 
 def GetQuasiSequenceOrder1(
-    ProteinSequence: str, maxlag: int = 30, weight: float = 0.1, distancematrix=None
-):
+    ProteinSequence: str,
+    maxlag: int = 30,
+    weight: float = 0.1,
+    distancematrix: Mapping[str, float] | None = None,
+) -> dict[str, float]:
     """
     Compute the first 20 quasi-sequence-order descriptors for a given protein
     sequence.
@@ -325,8 +334,11 @@ def GetQuasiSequenceOrder1(
 
 
 def GetQuasiSequenceOrder2(
-    ProteinSequence: str, maxlag=30, weight=0.1, distancematrix=None
-):
+    ProteinSequence: str,
+    maxlag: int = 30,
+    weight: float = 0.1,
+    distancematrix: Mapping[str, float] | None = None,
+) -> dict[str, float]:
     """
     Compute the last maxlag quasi-sequence-order descriptors for a given
     protein sequence.
@@ -359,8 +371,11 @@ def GetQuasiSequenceOrder2(
 
 
 def GetQuasiSequenceOrder1SW(
-    ProteinSequence: str, maxlag=30, weight=0.1, distancematrix=_Distance1
-):
+    ProteinSequence: str,
+    maxlag: int = 30,
+    weight: float = 0.1,
+    distancematrix: Mapping[str, float] = _Distance1,
+) -> dict[str, float]:
     """
     Compute the first 20 quasi-sequence-order descriptors for a given protein
     sequence.
@@ -394,8 +409,11 @@ def GetQuasiSequenceOrder1SW(
 
 
 def GetQuasiSequenceOrder2SW(
-    ProteinSequence: str, maxlag=30, weight=0.1, distancematrix=_Distance1
-):
+    ProteinSequence: str,
+    maxlag: int = 30,
+    weight: float = 0.1,
+    distancematrix: Mapping[str, float] = _Distance1,
+) -> dict[str, float]:
     """
     Compute the last maxlag quasi-sequence-order descriptors for a given
     protein sequence.
@@ -434,8 +452,8 @@ def GetQuasiSequenceOrder1Grant(
     ProteinSequence: str,
     maxlag: int = 30,
     weight: float = 0.1,
-    distancematrix=_Distance2,
-):
+    distancematrix: Mapping[str, float] = _Distance2,
+) -> dict[str, float]:
     """
     Compute the first 20 quasi-sequence-order descriptors for a given protein
     sequence.
@@ -472,8 +490,8 @@ def GetQuasiSequenceOrder2Grant(
     ProteinSequence: str,
     maxlag: int = 30,
     weight: float = 0.1,
-    distancematrix=_Distance2,
-):
+    distancematrix: Mapping[str, float] = _Distance2,
+) -> dict[str, float]:
     """
     Compute the last maxlag quasi-sequence-order descriptors for a given
     protein sequence.
@@ -510,7 +528,7 @@ def GetQuasiSequenceOrder2Grant(
 
 def GetQuasiSequenceOrder(
     ProteinSequence: str, maxlag: int = 30, weight: float = 0.1
-) -> dict[Any, Any]:
+) -> dict[str, float]:
     """
     Compute quasi-sequence-order descriptors for a given protein.
 
@@ -528,7 +546,7 @@ def GetQuasiSequenceOrder(
 
     Returns
     -------
-    result : Dict
+    result : Dict[str, float]
         contains all quasi-sequence-order descriptors
 
     Examples
@@ -537,7 +555,7 @@ def GetQuasiSequenceOrder(
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = GetQuasiSequenceOrder(protein)
     """
-    result: dict[Any, Any] = {}
+    result: dict[str, float] = {}
     result.update(GetQuasiSequenceOrder1SW(ProteinSequence, maxlag, weight, _Distance1))
     result.update(GetQuasiSequenceOrder2SW(ProteinSequence, maxlag, weight, _Distance1))
     result.update(
@@ -553,8 +571,8 @@ def GetQuasiSequenceOrderp(
     ProteinSequence: str,
     maxlag: int = 30,
     weight: float = 0.1,
-    distancematrix: dict[Any, Any] | None = None,
-) -> dict[Any, Any]:
+    distancematrix: Mapping[str, float] | None = None,
+) -> dict[str, float]:
     """
     Compute quasi-sequence-order descriptors for a given protein.
 
@@ -569,12 +587,12 @@ def GetQuasiSequenceOrderp(
         maxlag
     weight : float, optional (default: 0.1)
         a weight factor. Please see reference 1 for its choice.
-    distancematrix : Dict[Any, Any]
+    distancematrix : Mapping[str, float]
         contains 400 distance values
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains all quasi-sequence-order descriptors
 
     Examples
@@ -583,7 +601,7 @@ def GetQuasiSequenceOrderp(
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = GetQuasiSequenceOrderp(protein, distancematrix=_Distance1)
     """
-    result: dict[Any, Any] = {}
+    result: dict[str, float] = {}
     result.update(
         GetQuasiSequenceOrder1(ProteinSequence, maxlag, weight, distancematrix)
     )

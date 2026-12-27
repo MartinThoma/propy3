@@ -18,6 +18,7 @@
 # Boston, MA  02110-1301, USA.
 """Computing different types of protein descriptors."""
 
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from .AAComposition import (
@@ -99,7 +100,7 @@ class GetProDes:
         res = GetSpectrumDict(self.ProteinSequence)
         return res
 
-    def GetMoreauBrotoAuto(self) -> dict[Any, Any]:
+    def GetMoreauBrotoAuto(self) -> dict[str, float]:
         """
         Normalized Moreau-Broto autocorrelation descriptors (240).
 
@@ -112,7 +113,7 @@ class GetProDes:
         res = CalculateNormalizedMoreauBrotoAutoTotal(self.ProteinSequence)
         return res
 
-    def GetMoranAuto(self) -> dict[Any, Any]:
+    def GetMoranAuto(self) -> dict[str, float]:
         """
         Moran autocorrelation descriptors (240).
 
@@ -125,7 +126,7 @@ class GetProDes:
         res = CalculateMoranAutoTotal(self.ProteinSequence)
         return res
 
-    def GetGearyAuto(self) -> dict[Any, Any]:
+    def GetGearyAuto(self) -> dict[str, float]:
         """
         Geary autocorrelation descriptors (240).
 
@@ -138,7 +139,7 @@ class GetProDes:
         res = CalculateGearyAutoTotal(self.ProteinSequence)
         return res
 
-    def GetCTD(self) -> dict[Any, Any]:
+    def GetCTD(self) -> dict[str, float]:
         """
         Composition Transition Distribution descriptors (147).
 
@@ -151,7 +152,7 @@ class GetProDes:
         res = CalculateCTD(self.ProteinSequence)
         return res
 
-    def GetPAAC(self, lamda: int = 10, weight: float = 0.05) -> dict[Any, Any]:
+    def GetPAAC(self, lamda: int = 10, weight: float = 0.05) -> dict[str, float]:
         """
         Type I Pseudo amino acid composition descriptors (default is 30).
 
@@ -179,8 +180,11 @@ class GetProDes:
         return res
 
     def GetPAACp(
-        self, lamda: int = 10, weight: float = 0.05, AAP: list[Any] | None = None
-    ) -> dict[Any, Any]:
+        self,
+        lamda: int = 10,
+        weight: float = 0.05,
+        AAP: Sequence[Mapping[str, float]] | None = None,
+    ) -> dict[str, float]:
         """
         Type I Pseudo amino acid composition descriptors for the given properties
 
@@ -212,7 +216,7 @@ class GetProDes:
         res = GetPseudoAAC(self.ProteinSequence, lamda=lamda, weight=weight, AAP=AAP)
         return res
 
-    def GetAPAAC(self, lamda: int = 10, weight: float = 0.5) -> dict[Any, Any]:
+    def GetAPAAC(self, lamda: int = 10, weight: float = 0.5) -> dict[str, float]:
         """
         Amphiphilic (Type II) Pseudo amino acid composition descriptors.
 
@@ -241,7 +245,7 @@ class GetProDes:
         res = GetAPseudoAAC(self.ProteinSequence, lamda=lamda, weight=weight)
         return res
 
-    def GetSOCN(self, maxlag: int = 45) -> dict[Any, Any]:
+    def GetSOCN(self, maxlag: int = 45) -> dict[str, float]:
         """
         Sequence order coupling numbers  default is 45.
 
@@ -261,8 +265,8 @@ class GetProDes:
         return res
 
     def GetSOCNp(
-        self, maxlag: int = 45, distancematrix: dict[Any, Any] | None = None
-    ) -> dict[Any, Any]:
+        self, maxlag: int = 45, distancematrix: Mapping[str, float] | None = None
+    ) -> dict[str, float]:
         """
         Sequence order coupling numbers  default is 45.
 
@@ -285,7 +289,7 @@ class GetProDes:
         )
         return res
 
-    def GetQSO(self, maxlag: int = 30, weight: float = 0.1) -> dict[Any, Any]:
+    def GetQSO(self, maxlag: int = 30, weight: float = 0.1) -> dict[str, float]:
         """
         Quasi sequence order descriptors  default is 50.
 
@@ -304,8 +308,8 @@ class GetProDes:
         self,
         maxlag: int = 30,
         weight: float = 0.1,
-        distancematrix: dict[Any, Any] | None = None,
-    ) -> dict[Any, Any]:
+        distancematrix: Mapping[str, float] | None = None,
+    ) -> dict[str, float]:
         """
         Quasi sequence order descriptors  default is 50.
 
@@ -334,14 +338,14 @@ class GetProDes:
         return res
 
     def GetMoreauBrotoAutop(
-        self, AAP: dict[Any, Any] | None = None, AAPName: str = "p"
+        self, AAP: Mapping[str, float] | None = None, AAPName: str = "p"
     ) -> dict[str, float]:
         """
         Normalized Moreau-Broto autocorrelation descriptors for the given property (30).
 
         Parameters
         ----------
-        AAP : Dict[Any, Any]
+        AAP : Mapping[str, float]
             contains physicochemical properities of 20 amino acids
 
         Examples
@@ -359,14 +363,14 @@ class GetProDes:
         return res
 
     def GetMoranAutop(
-        self, AAP: dict[Any, Any] | None = None, AAPName: str = "p"
-    ) -> dict[Any, Any]:
+        self, AAP: Mapping[str, float] | None = None, AAPName: str = "p"
+    ) -> dict[str, float]:
         """
         Moran autocorrelation descriptors for the given property (30).
 
         Parameters
         ----------
-        AAP : Dict[Any, Any]
+        AAP : Mapping[str, float]
             contains physicochemical properities of 20 amino acids
 
         Examples
@@ -382,14 +386,14 @@ class GetProDes:
         return res
 
     def GetGearyAutop(
-        self, AAP: dict[Any, Any] | None = None, AAPName: str = "p"
-    ) -> dict[Any, Any]:
+        self, AAP: Mapping[str, float] | None = None, AAPName: str = "p"
+    ) -> dict[str, float]:
         """
         Geary autocorrelation descriptors for the given property (30).
 
         Parameters
         ----------
-        AAP : Dict[Any, Any]
+        AAP : Mapping[str, float]
             contains physicochemical properities of 20 amino acids
 
         Examples
@@ -430,7 +434,7 @@ class GetProDes:
         socn_maxlag: int = 45,
         qso_maxlag: int = 30,
         qso_weight: float = 0.1,
-    ) -> dict[Any, Any]:
+    ) -> dict[str, float]:
         """
         Calcualte all descriptors except tri-peptide descriptors.
 
@@ -465,7 +469,7 @@ class GetProDes:
             Used by GetQSO()
         """
 
-        res: dict[Any, Any] = {}
+        res: dict[str, float] = {}
         res.update(self.GetAAComp())
         res.update(self.GetDPComp())
         # res.update(self.GetTPComp())
@@ -479,7 +483,7 @@ class GetProDes:
         res.update(self.GetQSO(maxlag=qso_maxlag, weight=qso_weight))
         return res
 
-    def GetAAindex1(self, name: str, path: str | None = ".") -> dict[str, float]:
+    def GetAAindex1(self, name: str, path: str | None = ".") -> dict[str, float | Any]:
         """
         Get the amino acid property values from aaindex1.
 
@@ -500,7 +504,7 @@ class GetProDes:
         """
         return GetAAIndex1(name, path=path)
 
-    def GetAAindex23(self, name: str, path: str | None = ".") -> dict[str, float]:
+    def GetAAindex23(self, name: str, path: str | None = ".") -> dict[str, float | Any]:
         """
         Get the amino acid property values from aaindex2 and aaindex3.
 

@@ -53,7 +53,7 @@ Clarendon Press Oxford (1986).
 """
 
 import math
-from typing import Any
+from collections.abc import Mapping, Sequence
 
 from propy import AALetter, _load_json
 from propy.ProCheck import (
@@ -76,7 +76,7 @@ _pK2: dict[str, float] = _load_json("pK2.json")
 _pI: dict[str, float] = _load_json("pI.json")
 
 
-def _mean(listvalue):
+def _mean(listvalue: Sequence[float]) -> float:
     """
     The mean value of the list data.
 
@@ -88,7 +88,7 @@ def _mean(listvalue):
     return sum(listvalue) / len(listvalue)
 
 
-def _std(listvalue, ddof=1):
+def _std(listvalue: Sequence[float], ddof: int = 1) -> float:
     """
     The standard deviation of the list data.
 
@@ -103,7 +103,7 @@ def _std(listvalue, ddof=1):
     return res
 
 
-def NormalizeEachAAP(AAP):
+def NormalizeEachAAP(AAP: Mapping[str, float]) -> dict[str, float]:
     """
     All of the amino acid indices are centralized and standardized before the
     calculation.
@@ -132,7 +132,9 @@ def NormalizeEachAAP(AAP):
     return {amino_acid: (value - mean) / std for amino_acid, value in AAP.items()}
 
 
-def _normalize_properties(AAP) -> list[dict[str, float]]:
+def _normalize_properties(
+    AAP: Sequence[Mapping[str, float]] | None,
+) -> list[dict[str, float]]:
     """
     Normalize each of the given properties.
 
@@ -181,8 +183,14 @@ def _check_lamda(ProteinSequence: str, lamda: int) -> None:
 # Type I descriptors###########################################################
 # Pseudo-Amino Acid Composition descriptors####################################
 def _GetCorrelationFunction(
-    Ri="S", Rj="D", AAP=(_Hydrophobicity, _hydrophilicity, _residuemass)
-):
+    Ri: str = "S",
+    Rj: str = "D",
+    AAP: Sequence[Mapping[str, float]] = (
+        _Hydrophobicity,
+        _hydrophilicity,
+        _residuemass,
+    ),
+) -> float:
     """
     Computing the correlation between two given amino acids using the above
     three properties.
@@ -230,7 +238,7 @@ def _GetSequenceOrderCorrelationFactor(ProteinSequence: str, k: int = 1) -> floa
     )
 
 
-def GetAAComposition(ProteinSequence: str) -> dict[Any, Any]:
+def GetAAComposition(ProteinSequence: str) -> dict[str, float]:
     """
     Calculate the composition of Amino acids for a given protein sequence.
 
@@ -258,7 +266,9 @@ def GetAAComposition(ProteinSequence: str) -> dict[Any, Any]:
     return Result
 
 
-def _GetPseudoAAC1(ProteinSequence, lamda=10, weight=0.05):
+def _GetPseudoAAC1(
+    ProteinSequence: str, lamda: int = 10, weight: float = 0.05
+) -> dict[str, float]:
     """
     Computing the first 20 of type I pseudo-amino acid compostion descriptors based on
 
@@ -280,7 +290,9 @@ def _GetPseudoAAC1(ProteinSequence, lamda=10, weight=0.05):
     return result
 
 
-def _GetPseudoAAC2(ProteinSequence, lamda=10, weight=0.05):
+def _GetPseudoAAC2(
+    ProteinSequence: str, lamda: int = 10, weight: float = 0.05
+) -> dict[str, float]:
     """
     Computing the last lamda of type I pseudo-amino acid compostion descriptors based on
 
@@ -303,7 +315,7 @@ def _GetPseudoAAC2(ProteinSequence, lamda=10, weight=0.05):
 
 def _GetPseudoAAC(
     ProteinSequence: str, lamda: int = 10, weight: float = 0.05
-) -> dict[Any, Any]:
+) -> dict[str, float]:
     """
     Computing all of type I pseudo-amino acid compostion descriptors based on
     three given properties. Note that the number of PAAC strongly depends on
@@ -331,7 +343,7 @@ def _GetPseudoAAC(
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains calculated 20+lamda PAAC descriptors
 
     Examples
@@ -340,7 +352,7 @@ def _GetPseudoAAC(
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = _GetPseudoAAC(protein)
     """
-    res: dict[Any, Any] = {}
+    res: dict[str, float] = {}
     res.update(_GetPseudoAAC1(ProteinSequence, lamda=lamda, weight=weight))
     res.update(_GetPseudoAAC2(ProteinSequence, lamda=lamda, weight=weight))
     return res
@@ -349,8 +361,10 @@ def _GetPseudoAAC(
 # Type II descriptors##########################################################
 # Amphiphilic Pseudo-Amino Acid Composition descriptors########################
 def _GetCorrelationFunctionForAPAAC(
-    Ri="S", Rj="D", AAP=(_Hydrophobicity, _hydrophilicity)
-):
+    Ri: str = "S",
+    Rj: str = "D",
+    AAP: Sequence[Mapping[str, float]] = (_Hydrophobicity, _hydrophilicity),
+) -> tuple[float, float]:
     """
     Computing the correlation between two given amino acids using the above two
     properties for APAAC (type II PseAAC).
@@ -371,7 +385,9 @@ def _GetCorrelationFunctionForAPAAC(
     return _calculate_correlations_for_apaac(Ri, Rj, _normalize_properties(AAP))
 
 
-def GetSequenceOrderCorrelationFactorForAPAAC(ProteinSequence, k=1):
+def GetSequenceOrderCorrelationFactorForAPAAC(
+    ProteinSequence: str, k: int = 1
+) -> list[float]:
     """
     Computing the Sequence order correlation factor with gap equal to k based on
 
@@ -411,7 +427,9 @@ def GetSequenceOrderCorrelationFactorForAPAAC(ProteinSequence, k=1):
     return result
 
 
-def GetAPseudoAAC1(ProteinSequence, lamda=30, weight=0.5):
+def GetAPseudoAAC1(
+    ProteinSequence: str, lamda: int = 30, weight: float = 0.5
+) -> dict[str, float]:
     """
     Computing the first 20 of type II pseudo-amino acid compostion descriptors based on
 
@@ -433,7 +451,9 @@ def GetAPseudoAAC1(ProteinSequence, lamda=30, weight=0.5):
     return result
 
 
-def GetAPseudoAAC2(ProteinSequence, lamda=30, weight=0.5):
+def GetAPseudoAAC2(
+    ProteinSequence: str, lamda: int = 30, weight: float = 0.5
+) -> dict[str, float]:
     """
     Computing the last lamda of type II pseudo-amino acid compostion descriptors
 
@@ -442,9 +462,9 @@ def GetAPseudoAAC2(ProteinSequence, lamda=30, weight=0.5):
     _check_lamda(ProteinSequence, lamda)
     rightpart = []
     for i in range(lamda):
-        temp = GetSequenceOrderCorrelationFactorForAPAAC(ProteinSequence, k=i + 1)
-        rightpart.append(temp[0])
-        rightpart.append(temp[1])
+        factors = GetSequenceOrderCorrelationFactorForAPAAC(ProteinSequence, k=i + 1)
+        rightpart.append(factors[0])
+        rightpart.append(factors[1])
 
     result = {}
     temp = 1 + weight * sum(rightpart)
@@ -456,7 +476,9 @@ def GetAPseudoAAC2(ProteinSequence, lamda=30, weight=0.5):
     return result
 
 
-def GetAPseudoAAC(ProteinSequence, lamda: int = 30, weight: float = 0.5):
+def GetAPseudoAAC(
+    ProteinSequence: str, lamda: int = 30, weight: float = 0.5
+) -> dict[str, float]:
     """
     Computing all of type II pseudo-amino acid compostion descriptors based on
     the given properties. Note that the number of PAAC strongly depends on the
@@ -483,7 +505,7 @@ def GetAPseudoAAC(ProteinSequence, lamda: int = 30, weight: float = 0.5):
 
     Returns
     -------
-    result : Dict[Any, Any]
+    result : Dict[str, float]
         contains calculated 20+lamda PAAC descriptors
 
     Examples
@@ -492,7 +514,7 @@ def GetAPseudoAAC(ProteinSequence, lamda: int = 30, weight: float = 0.5):
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = GetAPseudoAAC(protein)
     """
-    res: dict[Any, Any] = {}
+    res: dict[str, float] = {}
     res.update(GetAPseudoAAC1(ProteinSequence, lamda=lamda, weight=weight))
     res.update(GetAPseudoAAC2(ProteinSequence, lamda=lamda, weight=weight))
     return res
@@ -501,7 +523,9 @@ def GetAPseudoAAC(ProteinSequence, lamda: int = 30, weight: float = 0.5):
 # Type I descriptors###########################################################
 # Pseudo-Amino Acid Composition descriptors####################################
 # based on different properties################################################
-def GetCorrelationFunction(Ri="S", Rj="D", AAP=None):
+def GetCorrelationFunction(
+    Ri: str = "S", Rj: str = "D", AAP: Sequence[Mapping[str, float]] | None = None
+) -> float:
     """
     Computing the correlation between two given amino acids using the given
     properties.
@@ -512,7 +536,7 @@ def GetCorrelationFunction(Ri="S", Rj="D", AAP=None):
         amino acids
     Rj : str
         amino acids
-    AAP : List[Any]
+    AAP : Sequence[Mapping[str, float]]
         contains the properties, each of which is a dict form.
 
     Returns
@@ -527,7 +551,9 @@ def GetCorrelationFunction(Ri="S", Rj="D", AAP=None):
     return _calculate_correlation(Ri, Rj, _normalize_properties(AAP))
 
 
-def GetSequenceOrderCorrelationFactor(ProteinSequence, k: int = 1, AAP=None):
+def GetSequenceOrderCorrelationFactor(
+    ProteinSequence: str, k: int = 1, AAP: Sequence[Mapping[str, float]] | None = None
+) -> float:
     """
     Computing the Sequence order correlation factor with gap equal to k based
     on the given properities.
@@ -538,7 +564,7 @@ def GetSequenceOrderCorrelationFactor(ProteinSequence, k: int = 1, AAP=None):
         a pure protein sequence
     k : int
         the gap.
-    AAP : List[Any]
+    AAP : Sequence[Mapping[str, float]]
         contains the properties, each of which is a dict form.
 
     Returns
@@ -563,7 +589,12 @@ def GetSequenceOrderCorrelationFactor(ProteinSequence, k: int = 1, AAP=None):
     return result
 
 
-def GetPseudoAAC1(ProteinSequence, lamda=30, weight=0.05, AAP=None):
+def GetPseudoAAC1(
+    ProteinSequence: str,
+    lamda: int = 30,
+    weight: float = 0.05,
+    AAP: Sequence[Mapping[str, float]] | None = None,
+) -> dict[str, float]:
     """
     Computing the first 20 of type I pseudo-amino acid compostion descriptors
     based on the given properties.
@@ -584,7 +615,12 @@ def GetPseudoAAC1(ProteinSequence, lamda=30, weight=0.05, AAP=None):
     return result
 
 
-def GetPseudoAAC2(ProteinSequence, lamda: int = 30, weight: float = 0.05, AAP=None):
+def GetPseudoAAC2(
+    ProteinSequence: str,
+    lamda: int = 30,
+    weight: float = 0.05,
+    AAP: Sequence[Mapping[str, float]] | None = None,
+) -> dict[str, float]:
     """
     Compute the last lamda of type I pseudo-amino acid compostion descriptors
     based on the given properties.
@@ -604,7 +640,12 @@ def GetPseudoAAC2(ProteinSequence, lamda: int = 30, weight: float = 0.05, AAP=No
     return result
 
 
-def GetPseudoAAC(ProteinSequence: str, lamda: int = 30, weight: float = 0.05, AAP=None):
+def GetPseudoAAC(
+    ProteinSequence: str,
+    lamda: int = 30,
+    weight: float = 0.05,
+    AAP: Sequence[Mapping[str, float]] | None = None,
+) -> dict[str, float]:
     """
     Computing all of type I pseudo-amino acid compostion descriptors based on
     the given properties. Note that the number of PAAC strongly depends on the
@@ -626,7 +667,7 @@ def GetPseudoAAC(ProteinSequence: str, lamda: int = 30, weight: float = 0.05, AA
         is designed for the users to put weight on the additional PseAA components
         with respect to the conventional AA components. The user can select any
         value within the region from 0.05 to 0.7 for the weight factor.
-    AAP : List[Any]
+    AAP : Sequence[Mapping[str, float]]
         contains the properties, each of which is a dict form.
 
     Returns
@@ -639,7 +680,7 @@ def GetPseudoAAC(ProteinSequence: str, lamda: int = 30, weight: float = 0.05, AA
     >>> protein = GetProteinSequence(ProteinID="Q9NQ39")
     >>> result = GetPseudoAAC(protein, AAP=[_Hydrophobicity, _hydrophilicity])
     """
-    res: dict[Any, Any] = {}
+    res: dict[str, float] = {}
     res.update(GetPseudoAAC1(ProteinSequence, lamda, weight, AAP))
     res.update(GetPseudoAAC2(ProteinSequence, lamda, weight, AAP))
     return res
